@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>FarmaCRM — Farmácia Santo Agostinho</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --p:#2D6A4F;--pl:#40916C;--pd:#1B4332;
+  --ac:#52B788;--acl:#74C69D;
+  --bg:#0F1923;--c1:#162030;--c2:#1C2B3A;
+  --tx:#E8F4F0;--tm:#8BA89C;--bd:#2A3F50;
+  --re:#E63946;--wa:#F4A261;--in:#4895EF;--su:#52B788;--go:#F4C430;
+  --sb:240px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+
+/* ── SIDEBAR ── */
+.sb{position:fixed;left:0;top:0;width:var(--sb);height:100vh;background:var(--c1);border-right:1px solid var(--bd);display:flex;flex-direction:column;z-index:200;transition:transform .3s}
+.sb-logo{padding:20px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px}
+.sb-logo-icon{font-size:26px}
+.sb-logo-text h1{font-size:16px;font-weight:700;color:var(--ac);line-height:1.2}
+.sb-logo-text span{font-size:10px;color:var(--tm)}
+.sb-sec{padding:14px 12px 6px;font-size:9px;text-transform:uppercase;letter-spacing:1.8px;color:var(--tm);font-weight:600}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 14px;margin:1px 8px;border-radius:8px;cursor:pointer;transition:all .18s;font-size:13px;color:var(--tm);position:relative;user-select:none}
+.ni:hover{background:rgba(82,183,136,.08);color:var(--tx)}
+.ni.on{background:rgba(82,183,136,.14);color:var(--ac)}
+.ni.on::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:60%;background:var(--ac);border-radius:0 3px 3px 0}
+.ni .ico{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.ni .nb{margin-left:auto;background:var(--re);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:10px;min-width:16px;text-align:center}
+.sb-bot{margin-top:auto;padding:14px;border-top:1px solid var(--bd)}
+.sb-user{display:flex;align-items:center;gap:10px}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:var(--pl);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.sb-uinfo{flex:1;min-width:0}
+.sb-uname{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-urole{font-size:10px;color:var(--tm)}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sb);min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;background:var(--c1);border-bottom:1px solid var(--bd);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;z-index:100;gap:12px}
+.tb-left h2{font-size:18px;font-weight:600;letter-spacing:-.3px}
+.tb-left p{font-size:12px;color:var(--tm);margin-top:2px}
+.tb-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.content{padding:24px;flex:1}
+.view{display:none}.view.on{display:block}
+
+/* ── BUTTONS ── */
+.btn{padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-size:12px;font-weight:500;transition:all .18s;font-family:inherit;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-p{background:var(--pl);color:#fff}.btn-p:hover{background:var(--p)}
+.btn-o{background:transparent;border:1px solid var(--bd);color:var(--tx)}.btn-o:hover{border-color:var(--ac);color:var(--ac)}
+.btn-d{background:var(--re);color:#fff}.btn-d:hover{filter:brightness(.9)}
+.btn-s{background:var(--su);color:#fff}.btn-s:hover{filter:brightness(.9)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-xs{padding:3px 8px;font-size:10px}
+.seg{display:flex;background:var(--c2);border-radius:8px;padding:3px}
+.seg-b{padding:5px 12px;border-radius:6px;font-size:11px;cursor:pointer;border:none;background:none;color:var(--tm);transition:all .18s;font-family:inherit}
+.seg-b.on{background:var(--pl);color:#fff}
+
+/* ── KPI CARDS ── */
+.kgrid{display:grid;gap:14px;margin-bottom:20px}
+.kg4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kg5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.kcard{background:var(--c1);border:1px solid var(--bd);border-radius:12px;padding:18px;position:relative;overflow:hidden;transition:transform .2s}
+.kcard:hover{transform:translateY(-2px)}
+.kcard::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--bd);border-radius:3px 0 0 3px}
+.kc-g::before{background:var(--su)}.kc-b::before{background:var(--in)}.kc-o::before{background:var(--wa)}.kc-r::before{background:var(--re)}.kc-go::before{background:var(--go)}
+.k-icon{font-size:20px;margin-bottom:10px}
+.k-val{font-size:26px;font-weight:700;line-height:1;margin-bottom:3px;letter-spacing:-.5px}
+.k-lbl{font-size:11px;color:var(--tm);margin-bottom:8px}
+.k-ch{font-size:11px;display:flex;align-items:center;gap:3px}
+.k-ch.up{color:var(--su)}.k-ch.dn{color:var(--re)}
+.k-spark{position:absolute;bottom:-4px;right:4px;opacity:.1;font-size:48px;line-height:1}
+
+/* ── GRID DE CHARTS ── */
+.cgrid{display:grid;gap:16px;margin-bottom:20px}
+.cg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cg31{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.chart-card{background:var(--c1);border:1px solid var(--bd);border-radius:12px;padding:18px;overflow:hidden;min-width:0}
+.cc-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;gap:8px}
+.cc-title{font-size:13px;font-weight:600}
+.cc-sub{font-size:11px;color:var(--tm);margin-top:2px}
+.cc-badge{font-size:10px;padding:3px 8px;border-radius:20px;background:rgba(82,183,136,.15);color:var(--ac);white-space:nowrap;flex-shrink:0}
+.cw{position:relative;width:100%}
+
+/* ── TABLE ── */
+.tcard{background:var(--c1);border:1px solid var(--bd);border-radius:12px;overflow:hidden;margin-bottom:20px;min-width:0}
+.t-hd{padding:14px 18px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.t-title{font-size:13px;font-weight:600}
+.t-sub{font-size:11px;color:var(--tm);margin-top:2px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th{padding:10px 16px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--tm);background:var(--c2);border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:12px 16px;font-size:12px;border-bottom:1px solid rgba(42,63,80,.4);vertical-align:middle}
+tr:hover td{background:rgba(82,183,136,.03)}
+tr:last-child td{border-bottom:none}
+.t-foot{padding:10px 18px;font-size:11px;color:var(--tm)}
+.si{background:var(--c2);border:1px solid var(--bd);border-radius:8px;padding:7px 12px;color:var(--tx);font-size:12px;width:240px;outline:none;font-family:inherit}
+.si:focus{border-color:var(--ac)}
+select.si{cursor:pointer}
+
+/* ── BADGE ── */
+.badge{padding:2px 9px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap}
+.bg-go{background:rgba(244,196,48,.15);color:var(--go)}
+.bg-si{background:rgba(180,180,200,.15);color:#B4B4C8}
+.bg-br{background:rgba(180,100,50,.15);color:#CD7F32}
+.bg-nw{background:rgba(72,149,239,.15);color:var(--in)}
+.bg-vip{background:rgba(82,183,136,.2);color:var(--su)}
+.bg-g{background:rgba(82,183,136,.15);color:var(--su)}
+.bg-r{background:rgba(230,57,70,.15);color:var(--re)}
+.bg-o{background:rgba(244,162,97,.15);color:var(--wa)}
+.bg-b{background:rgba(72,149,239,.15);color:var(--in)}
+
+/* ── AVATAR ── */
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.cc{display:flex;align-items:center;gap:10px}
+.cc-name{font-size:12px;font-weight:500}
+.cc-sub2{font-size:10px;color:var(--tm);margin-top:1px}
+
+/* ── ALERT / TIMELINE ── */
+.al{padding:11px 14px;border-radius:8px;font-size:12px;margin-bottom:10px;display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.al-w{background:rgba(244,162,97,.1);border:1px solid rgba(244,162,97,.25);color:var(--wa)}
+.al-r{background:rgba(230,57,70,.1);border:1px solid rgba(230,57,70,.25);color:var(--re)}
+.al-b{background:rgba(72,149,239,.1);border:1px solid rgba(72,149,239,.25);color:var(--in)}
+.al-g{background:rgba(82,183,136,.1);border:1px solid rgba(82,183,136,.25);color:var(--su)}
+.tl{list-style:none;padding:0}
+.tl-item{display:flex;gap:12px;padding-bottom:18px;position:relative}
+.tl-item::before{content:'';position:absolute;left:13px;top:28px;bottom:0;width:1px;background:var(--bd)}
+.tl-item:last-child::before{display:none}
+.tl-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.tl-body{flex:1}
+.tl-title{font-size:12px;font-weight:500;margin-bottom:2px}
+.tl-meta{font-size:10px;color:var(--tm)}
+
+/* ── RANK ── */
+.rl{list-style:none;padding:0}
+.ri{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(42,63,80,.4)}
+.ri:last-child{border-bottom:none}
+.rn{width:22px;height:22px;border-radius:50%;background:var(--c2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:var(--tm)}
+.ri-info{flex:1;min-width:0}
+.ri-name{font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ri-sub{font-size:10px;color:var(--tm)}
+.ri-val{font-size:13px;font-weight:600;color:var(--ac);flex-shrink:0}
+
+/* ── PIPELINE ── */
+.pipeline{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;margin-bottom:20px}
+.pipe-col{flex:0 0 200px;background:var(--c1);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.pipe-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.pipe-title{font-size:12px;font-weight:600}
+.pipe-cnt{font-size:10px;background:var(--c2);padding:2px 7px;border-radius:20px;color:var(--tm)}
+.pipe-card{background:var(--c2);border:1px solid var(--bd);border-radius:8px;padding:11px;margin-bottom:8px;transition:border-color .18s;cursor:pointer}
+.pipe-card:hover{border-color:var(--ac)}
+.pc-name{font-size:12px;font-weight:500;margin-bottom:5px}
+.pc-info{font-size:10px;color:var(--tm);line-height:1.5}
+.pc-val{font-size:12px;color:var(--ac);font-weight:600;margin-top:5px}
+
+/* ── MODAL ── */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:500;align-items:center;justify-content:center;padding:16px}
+.mo.open{display:flex}
+.modal{background:var(--c1);border:1px solid var(--bd);border-radius:14px;width:min(860px,100%);max-height:92vh;overflow-y:auto;display:flex;flex-direction:column}
+.mo-hd{padding:20px 24px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--c1);z-index:1;flex-shrink:0}
+.mo-ttl{font-size:16px;font-weight:600}
+.mo-sub{font-size:11px;color:var(--tm);margin-top:2px}
+.mo-x{background:none;border:none;color:var(--tm);font-size:18px;cursor:pointer;padding:4px;line-height:1}.mo-x:hover{color:var(--tx)}
+.mo-body{padding:24px;overflow-y:auto}
+.mo-ft{padding:16px 24px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:var(--c1);flex-shrink:0}
+.fs{margin-bottom:24px}
+.fs-title{font-size:11px;font-weight:600;color:var(--ac);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--bd)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.fgr{display:flex;flex-direction:column;gap:5px}
+.fgr.full{grid-column:1/-1}
+.fgr label{font-size:11px;color:var(--tm);font-weight:500}
+input.fi,select.fi,textarea.fi{background:var(--c2);border:1px solid var(--bd);border-radius:8px;padding:9px 12px;color:var(--tx);font-size:12px;outline:none;transition:border-color .18s;font-family:inherit;width:100%}
+input.fi:focus,select.fi:focus,textarea.fi:focus{border-color:var(--ac)}
+select.fi option{background:var(--c2)}
+textarea.fi{resize:vertical;min-height:70px}
+.cbg{display:flex;flex-wrap:wrap;gap:8px;margin-top:3px}
+.cbi{display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;color:var(--tx)}
+.cbi input{width:auto;cursor:pointer}
+
+/* ── INTEGRAÇÕES ── */
+.int-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.int-card{background:var(--c1);border:1px solid var(--bd);border-radius:12px;padding:20px;transition:border-color .2s}
+.int-card.connected{border-color:rgba(82,183,136,.4)}
+.int-card.error{border-color:rgba(230,57,70,.4)}
+.int-hd{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.int-logo{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.int-info{flex:1;min-width:0}
+.int-name{font-size:14px;font-weight:600}
+.int-desc{font-size:11px;color:var(--tm);margin-top:2px}
+.int-status{display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:14px}
+.dot-g{width:7px;height:7px;border-radius:50%;background:var(--su);animation:pulse 2s infinite}
+.dot-r{width:7px;height:7px;border-radius:50%;background:var(--re)}
+.dot-y{width:7px;height:7px;border-radius:50%;background:var(--wa);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.int-fields{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.int-field{display:flex;flex-direction:column;gap:5px}
+.int-field label{font-size:10px;color:var(--tm);font-weight:500;text-transform:uppercase;letter-spacing:.8px}
+.int-field input{background:var(--c2);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;color:var(--tx);font-size:12px;font-family:var(--mono,'monospace');outline:none;width:100%;transition:border-color .2s}
+.int-field input:focus{border-color:var(--ac)}
+.int-field input::placeholder{color:var(--tm);opacity:.6}
+.int-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.int-note{font-size:10px;color:var(--tm);margin-top:8px;line-height:1.6;padding:8px;background:var(--c2);border-radius:6px}
+.int-caps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.int-cap{background:var(--c2);border:1px solid var(--bd);padding:3px 9px;border-radius:20px;font-size:10px;color:var(--tm)}
+.int-cap.active{background:rgba(82,183,136,.12);border-color:rgba(82,183,136,.3);color:var(--ac)}
+.int-log{background:var(--c2);border-radius:8px;padding:10px 12px;font-size:11px;font-family:monospace;color:var(--tm);max-height:100px;overflow-y:auto;line-height:1.7}
+.int-log .ok{color:var(--su)}.int-log .er{color:var(--re)}.int-log .wa{color:var(--wa)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--c1);border:1px solid var(--bd);border-radius:10px;padding:12px 16px;font-size:12px;z-index:9999;transform:translateY(60px);opacity:0;transition:all .28s;max-width:300px;box-shadow:0 8px 24px rgba(0,0,0,.4);pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-left:3px solid var(--su)}.toast.error{border-left:3px solid var(--re)}.toast.info{border-left:3px solid var(--in)}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--ac)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1300px){.cg31{grid-template-columns:1fr}.kg5{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1100px){.cg2{grid-template-columns:1fr}.int-grid{grid-template-columns:1fr}.kg4,.kg3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){
+  .sb{transform:translateX(-100%);z-index:300}
+  .sb.mob-open{transform:translateX(0)}
+  .main{margin-left:0}
+  .content{padding:16px}
+  .kg4,.kg3,.kg5{grid-template-columns:repeat(2,1fr)}
+  .topbar{padding:12px 16px}
+  .fg,.fg3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sb" id="sb">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">💊</div>
+    <div class="sb-logo-text"><h1>FarmaCRM</h1><span>Santo Agostinho · EIRELI</span></div>
+  </div>
+  <div class="sb-sec">Principal</div>
+  <div class="ni on" onclick="nav('dashboard')"><span class="ico">📊</span>Dashboard</div>
+  <div class="ni" onclick="nav('clientes')"><span class="ico">👥</span>Clientes</div>
+  <div class="ni" onclick="nav('pipeline')"><span class="ico">🔀</span>Pipeline CRM</div>
+  <div class="sb-sec">Análises</div>
+  <div class="ni" onclick="nav('kpis')"><span class="ico">📈</span>KPIs Avançados</div>
+  <div class="ni" onclick="nav('medicamentos')"><span class="ico">💉</span>Medicamentos</div>
+  <div class="sb-sec">Gestão</div>
+  <div class="ni" onclick="nav('alertas')"><span class="ico">🔔</span>Alertas<span class="nb" id="nb" style="display:none">0</span></div>
+  <div class="ni" onclick="nav('fidelidade')"><span class="ico">⭐</span>Fidelidade</div>
+  <div class="sb-sec">Sistema</div>
+  <div class="ni" onclick="nav('integracoes')"><span class="ico">🔌</span>Integrações API</div>
+  <div class="sb-bot">
+    <div class="sb-user">
+      <div class="sb-avatar">J</div>
+      <div class="sb-uinfo">
+        <div class="sb-uname">José (Gestor)</div>
+        <div class="sb-urole">Santo Agostinho · Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="btn btn-o btn-sm" id="menu-btn" style="display:none" onclick="document.getElementById('sb').classList.toggle('mob-open')">☰</button>
+      <div class="tb-left">
+        <h2 id="page-title">Dashboard</h2>
+        <p id="page-sub">Visão geral · Farmácia Santo Agostinho · Abr/2026</p>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="seg" id="period-ctrl">
+        <button class="seg-b on" onclick="setPeriod(this)">Hoje</button>
+        <button class="seg-b" onclick="setPeriod(this)">Semana</button>
+        <button class="seg-b" onclick="setPeriod(this)">Mês</button>
+      </div>
+      <button class="btn btn-p" onclick="openCad()">＋ Cliente</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+  <!-- ══════════ DASHBOARD ══════════ -->
+  <div class="view on" id="v-dashboard">
+    <div class="kgrid kg4">
+      <div class="kcard kc-g"><div class="k-icon">👥</div><div class="k-val">2.971</div><div class="k-lbl">Atendimentos Mar/26</div><div class="k-ch up">↑ 14,8% vs Fev/26</div><div class="k-spark">👥</div></div>
+      <div class="kcard kc-b"><div class="k-icon">💰</div><div class="k-val">R$169k</div><div class="k-lbl">Receita Mar/26</div><div class="k-ch up">↑ 18,7% vs Fev/26</div><div class="k-spark">💰</div></div>
+      <div class="kcard kc-go"><div class="k-icon">🎫</div><div class="k-val">R$56,91</div><div class="k-lbl">Ticket Médio</div><div class="k-ch up">↑ 3,3% vs Fev/26</div><div class="k-spark">🎫</div></div>
+      <div class="kcard kc-o"><div class="k-icon">💸</div><div class="k-val">4,20%</div><div class="k-lbl">Desconto Médio</div><div class="k-ch up">↓ 0,41pp melhorou</div><div class="k-spark">💸</div></div>
+    </div>
+    <div class="kgrid kg4">
+      <div class="kcard kc-b"><div class="k-icon">💳</div><div class="k-val">46%</div><div class="k-lbl">Receita — Cartão</div><div class="k-ch">R$77,8k em Mar/26</div></div>
+      <div class="kcard kc-g"><div class="k-icon">📲</div><div class="k-val">28,8%</div><div class="k-lbl">Receita — PIX</div><div class="k-ch">R$48,7k em Mar/26</div></div>
+      <div class="kcard kc-r"><div class="k-icon">⚠️</div><div class="k-val">6,48%</div><div class="k-lbl">Gilson — Desc. Máx.</div><div class="k-ch dn">Meta: 4,0% — Atenção!</div></div>
+      <div class="kcard kc-go"><div class="k-icon">📦</div><div class="k-val">500</div><div class="k-lbl">SKUs no Portfólio</div><div class="k-ch up">Margem média 63,8%</div></div>
+    </div>
+    <div class="cgrid cg31">
+      <div class="chart-card">
+        <div class="cc-hd"><div><div class="cc-title">Receita × Atendimentos — Evolução Mensal</div><div class="cc-sub">Out/2025 → Mar/2026 · dados reais</div></div><span class="cc-badge">Dados reais</span></div>
+        <div class="cw" style="height:240px"><canvas id="cReceita"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="cc-hd"><div><div class="cc-title">Pagamento Mar/26</div><div class="cc-sub">Distribuição por canal</div></div></div>
+        <div class="cw" style="height:240px"><canvas id="cPgto"></canvas></div>
+      </div>
+    </div>
+    <div class="cgrid cg2">
+      <div class="chart-card">
+        <div class="cc-hd"><div><div class="cc-title">Desconto por Atendente — Mar/26</div><div class="cc-sub">Vermelho = acima da meta de 4%</div></div></div>
+        <div class="cw" style="height:220px"><canvas id="cAtend"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="cc-hd"><div><div class="cc-title">Vendas por Horário</div><div class="cc-sub">Jan/2026 · pico 10h–11h</div></div></div>
+        <div class="cw" style="height:220px"><canvas id="cHorario"></canvas></div>
+      </div>
+    </div>
+    <div class="cgrid cg2">
+      <div class="tcard" style="margin-bottom:0">
+        <div class="t-hd"><div><div class="t-title">Clientes Cadastrados</div><div class="t-sub">Mais recentes</div></div></div>
+        <div class="tw"><table><thead><tr><th>Cliente</th><th>Segmento</th><th>Última Compra</th><th>Ticket</th></tr></thead><tbody id="dash-tbl"></tbody></table></div>
+      </div>
+      <div class="chart-card">
+        <div class="cc-hd"><div class="cc-title">Atividades Recentes</div></div>
+        <ul class="tl" id="dash-tl"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ CLIENTES ══════════ -->
+  <div class="view" id="v-clientes">
+    <div class="kgrid kg4">
+      <div class="kcard kc-g"><div class="k-icon">🟢</div><div class="k-val" id="kc-tot">0</div><div class="k-lbl">Total de Clientes</div><div class="k-ch up">Na base CRM</div></div>
+      <div class="kcard kc-go"><div class="k-icon">⭐</div><div class="k-val" id="kc-go">0</div><div class="k-lbl">Gold + VIP</div><div class="k-ch up">Maior LTV</div></div>
+      <div class="kcard kc-b"><div class="k-icon">💊</div><div class="k-val" id="kc-ct">0</div><div class="k-lbl">Uso Contínuo</div><div class="k-ch up">Renovação garantida</div></div>
+      <div class="kcard kc-o"><div class="k-icon">🆕</div><div class="k-val" id="kc-nw">0</div><div class="k-lbl">Novos este mês</div><div class="k-ch up">Cadastros recentes</div></div>
+    </div>
+    <div class="tcard">
+      <div class="t-hd">
+        <div><div class="t-title">Base de Clientes</div><div class="t-sub">Clique em ✏️ para editar · 🗑 para remover</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input class="si" id="sc" placeholder="🔍 Buscar nome, CPF, medicamento..." oninput="renderTbl()">
+          <select class="si" id="sf" onchange="renderTbl()" style="width:140px">
+            <option value="">Todos segmentos</option>
+            <option>VIP</option><option>Gold</option><option>Silver</option><option>Bronze</option><option>Novo</option>
+          </select>
+          <select class="si" id="ss" onchange="renderTbl()" style="width:120px">
+            <option value="">Todos status</option><option>Ativo</option><option>Inativo</option>
+          </select>
+          <button class="btn btn-o btn-sm" onclick="expCSV()">⬇ CSV</button>
+          <button class="btn btn-p btn-sm" onclick="openCad()">＋ Cadastrar</button>
+        </div>
+      </div>
+      <div class="tw"><table><thead><tr><th>Cliente</th><th>CPF</th><th>Telefone</th><th>Segmento</th><th>Condição</th><th>Ticket Médio</th><th>Últ. Compra</th><th>Status</th><th>Ações</th></tr></thead><tbody id="c-tbl"></tbody></table></div>
+      <div class="t-foot" id="c-cnt"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ PIPELINE ══════════ -->
+  <div class="view" id="v-pipeline">
+    <div class="kgrid kg5">
+      <div class="kcard kc-b"><div class="k-icon">📬</div><div class="k-val">48</div><div class="k-lbl">Prospects</div></div>
+      <div class="kcard kc-o"><div class="k-icon">📞</div><div class="k-val">27</div><div class="k-lbl">Em Contato</div></div>
+      <div class="kcard kc-g"><div class="k-icon">🤝</div><div class="k-val">19</div><div class="k-lbl">Proposta Enviada</div></div>
+      <div class="kcard kc-go"><div class="k-icon">✅</div><div class="k-val">14</div><div class="k-lbl">Convertidos</div></div>
+      <div class="kcard kc-r"><div class="k-icon">❌</div><div class="k-val">6</div><div class="k-lbl">Perdidos</div></div>
+    </div>
+    <div class="pipeline" id="pipeline-board"></div>
+    <div class="cgrid cg2">
+      <div class="chart-card"><div class="cc-hd"><div class="cc-title">Taxa de Conversão por Etapa</div></div><div class="cw" style="height:220px"><canvas id="cFunnel"></canvas></div></div>
+      <div class="chart-card"><div class="cc-hd"><div class="cc-title">Tempo Médio por Etapa (dias)</div></div><div class="cw" style="height:220px"><canvas id="cTempo"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- ══════════ KPIs ══════════ -->
+  <div class="view" id="v-kpis">
+    <div class="kgrid kg3">
+      <div class="kcard kc-g"><div class="k-icon">💎</div><div class="k-val">R$2.340</div><div class="k-lbl">LTV Médio Estimado</div><div class="k-ch up">↑ 11% anual</div></div>
+      <div class="kcard kc-b"><div class="k-icon">💸</div><div class="k-val">R$18</div><div class="k-lbl">CAC Estimado</div><div class="k-ch up">↓ R$3 vs mês ant.</div></div>
+      <div class="kcard kc-go"><div class="k-icon">🔁</div><div class="k-val">68%</div><div class="k-lbl">Taxa de Retenção</div><div class="k-ch">Estimativa histórica</div></div>
+    </div>
+    <div class="cgrid cg2">
+      <div class="chart-card"><div class="cc-hd"><div><div class="cc-title">Análise RFM</div><div class="cc-sub">Recência × Frequência × Monetário</div></div></div><div class="cw" style="height:250px"><canvas id="cRFM"></canvas></div></div>
+      <div class="chart-card"><div class="cc-hd"><div><div class="cc-title">Cohort de Retenção</div><div class="cc-sub">% clientes que retornam por mês de entrada</div></div></div><div class="cw" style="height:250px"><canvas id="cCohort"></canvas></div></div>
+    </div>
+    <div class="cgrid cg2">
+      <div class="chart-card"><div class="cc-hd"><div class="cc-title">Distribuição de LTV por Faixa</div></div><div class="cw" style="height:200px"><canvas id="cLTV"></canvas></div></div>
+      <div class="chart-card"><div class="cc-hd"><div class="cc-title">Churn Mensal Estimado</div></div><div class="cw" style="height:200px"><canvas id="cChurn"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- ══════════ MEDICAMENTOS ══════════ -->
+  <div class="view" id="v-medicamentos">
+    <div class="kgrid kg4">
+      <div class="kcard kc-b"><div class="k-icon">💊</div><div class="k-val">500</div><div class="k-lbl">SKUs analisados</div></div>
+      <div class="kcard kc-g"><div class="k-icon">⭐</div><div class="k-val">193</div><div class="k-lbl">Curva A (80% receita)</div></div>
+      <div class="kcard kc-go"><div class="k-icon">📈</div><div class="k-val">63,8%</div><div class="k-lbl">Margem média</div></div>
+      <div class="kcard kc-o"><div class="k-icon">⚠️</div><div class="k-val">8</div><div class="k-lbl">Preço abaixo da meta</div></div>
+    </div>
+    <div class="cgrid cg2">
+      <div class="chart-card"><div class="cc-hd"><div class="cc-title">Top 10 Produtos — Receita Jan/24–Abr/26</div></div><div class="cw" style="height:300px"><canvas id="cMeds"></canvas></div></div>
+      <div class="chart-card"><div class="cc-hd"><div class="cc-title">Ranking por Categoria</div></div><ul class="rl" id="rk-meds"></ul></div>
+    </div>
+    <div class="tcard">
+      <div class="t-hd"><div><div class="t-title">⚠️ Curva A com Margem Baixa — Reajustar Preço</div><div class="t-sub">Produtos de alto volume mas margem inferior a 50% — impacto direto no lucro</div></div></div>
+      <div class="tw"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Receita Total</th><th>Margem Atual</th><th>Preço Sugerido</th><th>Ação</th></tr></thead><tbody id="tbl-rev"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ══════════ ALERTAS ══════════ -->
+  <div class="view" id="v-alertas">
+    <div class="kgrid kg3">
+      <div class="kcard kc-r"><div class="k-icon">🔴</div><div class="k-val" id="ka-ch">0</div><div class="k-lbl">Risco de Churn</div><div class="k-ch dn">Sem compras há 30+ dias</div></div>
+      <div class="kcard kc-o"><div class="k-icon">🟡</div><div class="k-val" id="ka-al">0</div><div class="k-lbl">Alertas ativos</div><div class="k-ch">Preço + desconto + saúde</div></div>
+      <div class="kcard kc-b"><div class="k-icon">💊</div><div class="k-val" id="ka-ct">0</div><div class="k-lbl">Uso Contínuo</div><div class="k-ch up">Oportunidade de contato</div></div>
+    </div>
+    <div class="chart-card" style="margin-bottom:20px">
+      <div class="cc-hd"><div class="cc-title">Alertas Ativos</div></div>
+      <div id="alertas-list"></div>
+    </div>
+    <div class="chart-card">
+      <div class="cc-hd"><div><div class="cc-title">Desconto por Atendente — Histórico</div><div class="cc-sub">Out/25 → Mar/26 · linha pontilhada = meta 4%</div></div></div>
+      <div class="cw" style="height:240px"><canvas id="cAlertas"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ══════════ FIDELIDADE ══════════ -->
+  <div class="view" id="v-fidelidade">
+    <div class="kgrid kg4">
+      <div class="kcard kc-go"><div class="k-icon">⭐</div><div class="k-val" id="kf-go">0</div><div class="k-lbl">Gold + VIP (500+ pts)</div></div>
+      <div class="kcard" style="border-color:rgba(180,180,200,.3)"><div class="k-icon">🥈</div><div class="k-val" id="kf-si">0</div><div class="k-lbl">Silver (200-499 pts)</div></div>
+      <div class="kcard" style="border-color:rgba(180,100,50,.3)"><div class="k-icon">🥉</div><div class="k-val" id="kf-br">0</div><div class="k-lbl">Bronze (50-199 pts)</div></div>
+      <div class="kcard kc-b"><div class="k-icon">🆕</div><div class="k-val" id="kf-nw">0</div><div class="k-lbl">Novo (0-49 pts)</div></div>
+    </div>
+    <div class="cgrid cg2">
+      <div class="chart-card"><div class="cc-hd"><div class="cc-title">Distribuição por Nível</div></div><div class="cw" style="height:260px"><canvas id="cFidel"></canvas></div></div>
+      <div class="chart-card"><div class="cc-hd"><div class="cc-title">Top Clientes por Pontos</div></div><ul class="rl" id="rk-fidel"></ul></div>
+    </div>
+    <div class="chart-card">
+      <div class="cc-hd"><div class="cc-title">Pontos Emitidos × Resgatados</div></div>
+      <div class="cw" style="height:200px"><canvas id="cPontos"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ══════════ INTEGRAÇÕES ══════════ -->
+  <div class="view" id="v-integracoes">
+
+    <div class="al al-b" style="margin-bottom:20px">
+      <span>🔌</span>
+      <div>Configure as integrações abaixo para ativar envios automáticos via WhatsApp, e-mail, backup no Google Drive e relatórios no Sheets. Cada API funciona de forma independente — ative só o que precisar.</div>
+    </div>
+
+    <div class="int-grid">
+
+      <!-- WhatsApp Business API -->
+      <div class="int-card" id="int-wa">
+        <div class="int-hd">
+          <div class="int-logo" style="background:rgba(37,211,102,.15);color:#25D366;font-size:24px">📱</div>
+          <div class="int-info">
+            <div class="int-name">WhatsApp Business API</div>
+            <div class="int-desc">Envio oficial Meta — alertas, lembretes e campanhas</div>
+          </div>
+        </div>
+        <div class="int-caps">
+          <span class="int-cap active">Alertas churn</span>
+          <span class="int-cap active">Lembrete receita</span>
+          <span class="int-cap">Campanhas</span>
+          <span class="int-cap">Confirmação cadastro</span>
+        </div>
+        <div class="int-status" id="st-wa"><div class="dot-r"></div><span style="color:var(--tm)">Não configurado</span></div>
+        <div class="int-fields">
+          <div class="int-field"><label>Phone Number ID</label><input type="text" id="wa-phone" placeholder="Ex: 123456789012345" autocomplete="off"></div>
+          <div class="int-field"><label>Access Token (Bearer)</label><input type="password" id="wa-token" placeholder="EAAxxxx... (token permanente)" autocomplete="off"></div>
+          <div class="int-field"><label>WhatsApp Business Account ID</label><input type="text" id="wa-wabaid" placeholder="Ex: 987654321098765" autocomplete="off"></div>
+        </div>
+        <div class="int-note">📖 Acesse <strong>business.facebook.com → WhatsApp → API Setup</strong> para obter as credenciais. Use o token permanente (System User) para produção. Versão da API: v18.0</div>
+        <div class="int-foot">
+          <button class="btn btn-s btn-sm" onclick="saveInt('wa')">💾 Salvar</button>
+          <button class="btn btn-o btn-sm" onclick="testInt('wa')">🔬 Testar conexão</button>
+          <button class="btn btn-o btn-sm" onclick="clearInt('wa')">🗑 Limpar</button>
+        </div>
+        <div class="int-log" id="log-wa" style="margin-top:10px;display:none"></div>
+      </div>
+
+      <!-- Gmail / Google Workspace -->
+      <div class="int-card" id="int-gmail">
+        <div class="int-hd">
+          <div class="int-logo" style="background:rgba(234,67,53,.15);color:#EA4335;font-size:24px">📧</div>
+          <div class="int-info">
+            <div class="int-name">Gmail / Google Workspace</div>
+            <div class="int-desc">Envio de e-mails via OAuth2 ou SMTP autenticado</div>
+          </div>
+        </div>
+        <div class="int-caps">
+          <span class="int-cap active">Relatórios mensais</span>
+          <span class="int-cap active">Alertas críticos</span>
+          <span class="int-cap">Boas-vindas</span>
+          <span class="int-cap">Campanhas</span>
+        </div>
+        <div class="int-status" id="st-gmail"><div class="dot-r"></div><span style="color:var(--tm)">Não configurado</span></div>
+        <div class="int-fields">
+          <div class="int-field"><label>Remetente (Gmail)</label><input type="email" id="gm-from" placeholder="farmaciasantoagostinho@gmail.com"></div>
+          <div class="int-field"><label>App Password (Senha de App)</label><input type="password" id="gm-pass" placeholder="xxxx xxxx xxxx xxxx" autocomplete="off"></div>
+          <div class="int-field"><label>Destinatário padrão (gestor)</label><input type="email" id="gm-to" placeholder="jose@email.com"></div>
+        </div>
+        <div class="int-note">📖 Ative a verificação em 2 etapas na sua conta Google → Segurança → Senhas de App → selecione "Outro" → copie a senha de 16 dígitos. Não use sua senha normal.</div>
+        <div class="int-foot">
+          <button class="btn btn-s btn-sm" onclick="saveInt('gmail')">💾 Salvar</button>
+          <button class="btn btn-o btn-sm" onclick="testInt('gmail')">🔬 Testar</button>
+          <button class="btn btn-o btn-sm" onclick="clearInt('gmail')">🗑 Limpar</button>
+        </div>
+        <div class="int-log" id="log-gmail" style="margin-top:10px;display:none"></div>
+      </div>
+
+      <!-- Google Sheets -->
+      <div class="int-card" id="int-sheets">
+        <div class="int-hd">
+          <div class="int-logo" style="background:rgba(52,168,83,.15);color:#34A853;font-size:24px">📊</div>
+          <div class="int-info">
+            <div class="int-name">Google Sheets</div>
+            <div class="int-desc">Sincronize clientes e KPIs com planilhas Google</div>
+          </div>
+        </div>
+        <div class="int-caps">
+          <span class="int-cap active">Sync de clientes</span>
+          <span class="int-cap active">KPIs mensais</span>
+          <span class="int-cap">Relatório de alertas</span>
+          <span class="int-cap">Fidelidade</span>
+        </div>
+        <div class="int-status" id="st-sheets"><div class="dot-r"></div><span style="color:var(--tm)">Não configurado</span></div>
+        <div class="int-fields">
+          <div class="int-field"><label>URL do Apps Script (Webhook)</label><input type="text" id="sh-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec"></div>
+          <div class="int-field"><label>ID da Planilha (opcional)</label><input type="text" id="sh-id" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms"></div>
+          <div class="int-field"><label>Aba padrão</label><input type="text" id="sh-aba" placeholder="Clientes" value="Clientes"></div>
+        </div>
+        <div class="int-note">📖 No Google Sheets: <strong>Extensões → Apps Script</strong> → cole o script de sincronização → Implantar como app da web → acesso "Qualquer pessoa" → copie a URL. O sistema enviará um POST com todos os dados.</div>
+        <div class="int-foot">
+          <button class="btn btn-s btn-sm" onclick="saveInt('sheets')">💾 Salvar</button>
+          <button class="btn btn-o btn-sm" onclick="testInt('sheets')">🔬 Testar</button>
+          <button class="btn btn-s btn-sm" onclick="syncSheets()">⬆ Sincronizar agora</button>
+          <button class="btn btn-o btn-sm" onclick="clearInt('sheets')">🗑 Limpar</button>
+        </div>
+        <div class="int-log" id="log-sheets" style="margin-top:10px;display:none"></div>
+      </div>
+
+      <!-- Google Drive -->
+      <div class="int-card" id="int-drive">
+        <div class="int-hd">
+          <div class="int-logo" style="background:rgba(66,133,244,.15);color:#4285F4;font-size:24px">☁️</div>
+          <div class="int-info">
+            <div class="int-name">Google Drive</div>
+            <div class="int-desc">Backup automático de dados e relatórios em PDF</div>
+          </div>
+        </div>
+        <div class="int-caps">
+          <span class="int-cap active">Backup semanal</span>
+          <span class="int-cap">Relatórios PDF</span>
+          <span class="int-cap">Export CSV auto</span>
+          <span class="int-cap">Arquivos de receita</span>
+        </div>
+        <div class="int-status" id="st-drive"><div class="dot-r"></div><span style="color:var(--tm)">Não configurado</span></div>
+        <div class="int-fields">
+          <div class="int-field"><label>Client ID (Google Cloud Console)</label><input type="text" id="dr-cid" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"></div>
+          <div class="int-field"><label>API Key</label><input type="password" id="dr-key" placeholder="AIzaSyxxxx..." autocomplete="off"></div>
+          <div class="int-field"><label>ID da Pasta no Drive</label><input type="text" id="dr-folder" placeholder="1AbCdEfGhIjKlMnOpQrStUv0wXyZ" autocomplete="off"></div>
+        </div>
+        <div class="int-note">📖 Acesse <strong>console.cloud.google.com</strong> → crie um projeto → ative a Drive API → Credenciais → crie uma chave de API e um OAuth2 Client ID. Copie as credenciais aqui. A pasta no Drive deve ter permissão de edição para a conta da farmácia.</div>
+        <div class="int-foot">
+          <button class="btn btn-s btn-sm" onclick="saveInt('drive')">💾 Salvar</button>
+          <button class="btn btn-o btn-sm" onclick="testInt('drive')">🔬 Testar</button>
+          <button class="btn btn-o btn-sm" onclick="clearInt('drive')">🗑 Limpar</button>
+        </div>
+        <div class="int-log" id="log-drive" style="margin-top:10px;display:none"></div>
+      </div>
+
+    </div><!-- /int-grid -->
+
+    <!-- Script Apps Script -->
+    <div class="chart-card">
+      <div class="cc-hd"><div><div class="cc-title">📋 Script Google Apps Script — Copiar e colar no Sheets</div><div class="cc-sub">Cole no editor de scripts da sua planilha e implante como app da web</div></div><button class="btn btn-o btn-sm" onclick="copyScript()">📋 Copiar</button></div>
+      <div style="background:#0d1117;border-radius:8px;padding:14px;overflow-x:auto;font-family:monospace;font-size:11px;color:#c9d1d9;line-height:1.8;max-height:280px;overflow-y:auto">
+<pre id="apps-script">function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var data = JSON.parse(e.postData.contents);
+
+  if (data.action === "sync_clientes") {
+    var sh = ss.getSheetByName("Clientes") || ss.insertSheet("Clientes");
+    sh.clearContents();
+    sh.appendRow(["ID","Nome","CPF","Nasc","Telefone","Email","Segmento",
+      "Doenças","Medicamentos","Ticket","Pontos","Cadastro","Últ. Compra","Status"]);
+    data.clientes.forEach(function(c) {
+      sh.appendRow([c.id, c.nome, c.cpf||"", c.nasc||"", c.cel||"",
+        c.email||"", c.seg, (c.doencas||[]).join("; "),
+        c.meds||"", c.ticket||0, c.pontos||0,
+        c.dataCad||"", c.ultimaCompra||"", c.status||"Ativo"]);
+    });
+    return ok("Clientes sincronizados: " + data.clientes.length);
+  }
+
+  if (data.action === "ping") {
+    return ok("pong - " + new Date().toISOString());
+  }
+
+  return ok("Ação não reconhecida: " + data.action);
+}
+
+function doGet(e) {
+  return ContentService.createTextOutput("FarmaCRM · Santo Agostinho · OK");
+}
+
+function ok(msg) {
+  return ContentService
+    .createTextOutput(JSON.stringify({status:"ok", msg: msg}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+      </div>
+    </div>
+
+    <!-- Status geral -->
+    <div class="chart-card" style="margin-top:16px">
+      <div class="cc-hd"><div class="cc-title">Status das Integrações</div></div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px" id="int-status-grid">
+        <div style="background:var(--c2);border-radius:8px;padding:14px;text-align:center">
+          <div style="font-size:24px;margin-bottom:6px">📱</div>
+          <div style="font-size:11px;font-weight:600;margin-bottom:4px">WhatsApp</div>
+          <div class="badge bg-r" id="badge-wa">Desconectado</div>
+        </div>
+        <div style="background:var(--c2);border-radius:8px;padding:14px;text-align:center">
+          <div style="font-size:24px;margin-bottom:6px">📧</div>
+          <div style="font-size:11px;font-weight:600;margin-bottom:4px">Gmail</div>
+          <div class="badge bg-r" id="badge-gmail">Desconectado</div>
+        </div>
+        <div style="background:var(--c2);border-radius:8px;padding:14px;text-align:center">
+          <div style="font-size:24px;margin-bottom:6px">📊</div>
+          <div style="font-size:11px;font-weight:600;margin-bottom:4px">Sheets</div>
+          <div class="badge bg-r" id="badge-sheets">Desconectado</div>
+        </div>
+        <div style="background:var(--c2);border-radius:8px;padding:14px;text-align:center">
+          <div style="font-size:24px;margin-bottom:6px">☁️</div>
+          <div style="font-size:11px;font-weight:600;margin-bottom:4px">Drive</div>
+          <div class="badge bg-r" id="badge-drive">Desconectado</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /v-integracoes -->
+
+  </div><!-- /content -->
+</main>
+
+<!-- ═══ MODAL CADASTRO ═══ -->
+<div class="mo" id="modal">
+  <div class="modal">
+    <div class="mo-hd">
+      <div><div class="mo-ttl" id="mo-ttl">Cadastro de Cliente</div><div class="mo-sub">Farmácia Santo Agostinho — base farmacêutica</div></div>
+      <button class="mo-x" onclick="closeCad()">✕</button>
+    </div>
+    <div class="mo-body">
+      <div class="fs">
+        <div class="fs-title">👤 Dados Pessoais</div>
+        <div class="fg">
+          <div class="fgr full"><label>Nome Completo *</label><input class="fi" id="f-nome" placeholder="Ex: Maria Aparecida Silva"></div>
+          <div class="fgr"><label>CPF *</label><input class="fi" id="f-cpf" placeholder="000.000.000-00" oninput="maskCPF(this)"></div>
+          <div class="fgr"><label>RG</label><input class="fi" id="f-rg" placeholder="00.000.000-0"></div>
+          <div class="fgr"><label>Data de Nascimento *</label><input class="fi" type="date" id="f-nasc"></div>
+          <div class="fgr"><label>Gênero</label><select class="fi" id="f-gen"><option>Feminino</option><option>Masculino</option><option>Não binário</option><option>Prefiro não informar</option></select></div>
+          <div class="fgr"><label>Estado Civil</label><select class="fi" id="f-ec"><option>Solteiro(a)</option><option>Casado(a)</option><option>Divorciado(a)</option><option>Viúvo(a)</option><option>União Estável</option></select></div>
+          <div class="fgr"><label>Profissão</label><input class="fi" id="f-prof" placeholder="Ex: Aposentado, Professora..."></div>
+        </div>
+      </div>
+      <div class="fs">
+        <div class="fs-title">📱 Contato</div>
+        <div class="fg">
+          <div class="fgr"><label>Celular / WhatsApp *</label><input class="fi" type="tel" id="f-cel" placeholder="(62) 99999-0000"></div>
+          <div class="fgr"><label>Telefone Fixo</label><input class="fi" type="tel" id="f-tel" placeholder="(62) 3333-0000"></div>
+          <div class="fgr full"><label>E-mail</label><input class="fi" type="email" id="f-email" placeholder="cliente@email.com"></div>
+          <div class="fgr"><label>Canal Preferido</label><select class="fi" id="f-canal"><option>WhatsApp</option><option>SMS</option><option>E-mail</option><option>Ligação</option><option>Sem preferência</option></select></div>
+          <div class="fgr"><label>Melhor Horário</label><select class="fi" id="f-hora"><option>Manhã (8h-12h)</option><option>Tarde (12h-18h)</option><option>Noite (18h-21h)</option><option>Qualquer horário</option></select></div>
+        </div>
+      </div>
+      <div class="fs">
+        <div class="fs-title">🏥 Perfil de Saúde</div>
+        <div class="fg">
+          <div class="fgr"><label>Plano de Saúde</label><input class="fi" id="f-plano" placeholder="Unimed, Amil, Bradesco..."></div>
+          <div class="fgr"><label>Nº Carteirinha</label><input class="fi" id="f-cart" placeholder="000000000000"></div>
+          <div class="fgr full"><label>Doenças Crônicas / Condições</label>
+            <div class="cbg">
+              <label class="cbi"><input type="checkbox" name="dc" value="Diabetes"> Diabetes</label>
+              <label class="cbi"><input type="checkbox" name="dc" value="Hipertensão"> Hipertensão</label>
+              <label class="cbi"><input type="checkbox" name="dc" value="Hipotireoidismo"> Hipotireoidismo</label>
+              <label class="cbi"><input type="checkbox" name="dc" value="Asma/DPOC"> Asma/DPOC</label>
+              <label class="cbi"><input type="checkbox" name="dc" value="Cardiopatia"> Cardiopatia</label>
+              <label class="cbi"><input type="checkbox" name="dc" value="Depressão/Ansiedade"> Depressão/Ansiedade</label>
+              <label class="cbi"><input type="checkbox" name="dc" value="Artrite/Artrose"> Artrite/Artrose</label>
+              <label class="cbi"><input type="checkbox" name="dc" value="Colesterol alto"> Colesterol alto</label>
+              <label class="cbi"><input type="checkbox" name="dc" value="Gastrite/Refluxo"> Gastrite/Refluxo</label>
+              <label class="cbi"><input type="checkbox" name="dc" value="Osteoporose"> Osteoporose</label>
+            </div>
+          </div>
+          <div class="fgr full"><label>⚠️ Alergias a Medicamentos</label><input class="fi" id="f-alergia" placeholder="Ex: Dipirona, Penicilina, AAS — ATENÇÃO na dispensação!"></div>
+          <div class="fgr"><label>Médico Responsável</label><input class="fi" id="f-medico" placeholder="Dr(a). Nome"></div>
+          <div class="fgr"><label>CRM</label><input class="fi" id="f-crm" placeholder="CRM/GO 000000"></div>
+          <div class="fgr full"><label>Observações de Saúde</label><textarea class="fi" id="f-obs-s" placeholder="Informações importantes para a dispensação..."></textarea></div>
+        </div>
+      </div>
+      <div class="fs">
+        <div class="fs-title">💊 Medicamentos de Uso Contínuo</div>
+        <div class="fg">
+          <div class="fgr full"><label>Medicamentos em Uso Contínuo</label><textarea class="fi" id="f-meds" placeholder="Ex: Metformina 850mg 2x/dia, Losartana 50mg 1x/dia, Atorvastatina 20mg..."></textarea></div>
+          <div class="fgr"><label>Preferência de Genérico</label><select class="fi" id="f-genp"><option>Aceita genérico</option><option>Prefere referência</option><option>Prefere similar</option><option>Indiferente</option></select></div>
+          <div class="fgr"><label>Frequência de Compra</label><select class="fi" id="f-freq"><option>Mensal</option><option>Quinzenal</option><option>Semanal</option><option>Bimestral</option><option>Esporádico</option></select></div>
+          <div class="fgr"><label>Prog. Dose Certa / REME</label><select class="fi" id="f-dose"><option>Não cadastrado</option><option>Cadastrado ativo</option><option>Cadastrado inativo</option></select></div>
+          <div class="fgr"><label>Receitas Controladas</label><select class="fi" id="f-ctrl"><option>Nenhuma</option><option>Classe C1</option><option>Classe C2</option><option>Ambas</option></select></div>
+        </div>
+      </div>
+      <div class="fs">
+        <div class="fs-title">💼 Perfil Comercial</div>
+        <div class="fg3">
+          <div class="fgr"><label>Segmento</label><select class="fi" id="f-seg"><option>Novo</option><option>Bronze</option><option>Silver</option><option>Gold</option><option>VIP</option></select></div>
+          <div class="fgr"><label>Como conheceu</label><select class="fi" id="f-orig"><option>Indicação</option><option>Passagem pela loja</option><option>Google / Redes sociais</option><option>Convênio</option><option>WhatsApp</option><option>Outro</option></select></div>
+          <div class="fgr"><label>Pagamento Preferido</label><select class="fi" id="f-pgto"><option>Cartão de débito</option><option>Cartão de crédito</option><option>PIX</option><option>Dinheiro</option><option>Convênio</option></select></div>
+          <div class="fgr"><label>Ticket Médio Estimado (R$)</label><input class="fi" type="number" id="f-ticket" placeholder="55.00" step="0.01" min="0"></div>
+          <div class="fgr"><label>Pontos de Fidelidade</label><input class="fi" type="number" id="f-pts" placeholder="0" min="0"></div>
+          <div class="fgr"><label>Observações</label><input class="fi" id="f-obs-c" placeholder="Anotações comerciais..."></div>
+        </div>
+      </div>
+    </div>
+    <div class="mo-ft">
+      <input type="hidden" id="f-id">
+      <button class="btn btn-o" onclick="closeCad()">Cancelar</button>
+      <button class="btn btn-p" onclick="saveCad()">✓ Salvar Cliente</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DADOS REAIS — FARMÁCIA SANTO AGOSTINHO
+// ═══════════════════════════════════════════════════
+const MD = {
+  meses:['Out/25','Nov/25','Dez/25','Jan/26','Fev/26','Mar/26'],
+  rec:[168922,142902,161151,151855,142438,169074],
+  cli:[2980,2627,2889,2715,2586,2971],
+  desc:[4.23,4.49,4.45,4.47,4.61,4.20],
+};
+const ATEND = [
+  {n:'Donizete', d:[4.88,4.74,4.61,4.81,4.99,4.79], meta:4.5, venda:40614},
+  {n:'José Ribeiro', d:[2.68,3.16,3.02,3.35,3.40,2.57], meta:4.0, venda:47084},
+  {n:'Beth', d:[3.45,2.75,3.13,3.07,3.80,3.61], meta:4.0, venda:26617},
+  {n:'Gilson', d:[6.00,6.64,6.43,6.42,6.20,6.48], meta:4.0, venda:37124},
+  {n:'Glenia', d:[5.81,5.76,6.66,7.87,5.81,3.71], meta:4.5, venda:394},
+];
+const TOP_PROD = [
+  {n:'Dipropionato Betametasona Inj.',r:84068,m:386},
+  {n:'Emscort Creme 30g',r:61722,m:206},
+  {n:'Mupirocina Pomada 20mg',r:54599,m:78},
+  {n:'Meloxicam Injetável 5 Amp',r:53085,m:145},
+  {n:'Cefalexina 500mg 10cp',r:43261,m:204},
+  {n:'Emistin 20 Comprimidos',r:40345,m:181},
+  {n:'Vigora Plus Senior 60cp',r:35423,m:358},
+  {n:'Oncileg Creme 30g',r:35251,m:147},
+  {n:'Meloxicam 15mg 10cp',r:31005,m:568},
+  {n:'Cystex 24 Drágeas',r:29831,m:41},
+];
+const REVISAR = [
+  {p:'Cystex - 24 Drágeas',c:'Similar',r:29831,m:41,sug:42.55},
+  {p:'Dorflex - 10 Comp.',c:'Similar',r:7622,m:32,sug:7.12},
+  {p:'Benegrip Comprimidos',c:'Similar',r:4344,m:29,sug:16.46},
+  {p:'Ciclo 21 - 21 Comp.',c:'Similar',r:5089,m:23,sug:11.93},
+  {p:'Vi-Ferrin 60 Comp.',c:'Éticos',r:17836,m:30,sug:117.39},
+  {p:'Neo Cebetil 10ml',c:'Similar',r:8700,m:43,sug:33.42},
+  {p:'Ácido Tranexâmico 250mg',c:'Genérico',r:7576,m:18,sug:15.99},
+  {p:'Buscopan 20 Drágeas',c:'Similar',r:5680,m:23,sug:33.97},
+];
+const CATS = [
+  {c:'Similar/Bonificado',r:1100000,p:220},{c:'Genéricos',r:680000,p:100},
+  {c:'Especial',r:260000,p:43},{c:'Éticos/Marca',r:180000,p:28},
+  {c:'Perfumaria',r:145000,p:27},{c:'Varejinho',r:89000,p:34},
+];
+const PIPE = [
+  {col:'📬 Prospects',cor:'var(--in)',items:[
+    {n:'Ana Lucia F.',i:'WhatsApp · Hipertensão',v:'R$80/mês'},
+    {n:'Carlos M.',i:'Indicação · Diabetes tipo 2',v:'R$120/mês'},
+    {n:'Fernanda S.',i:'Redes sociais · Geral',v:'R$45/mês'},
+  ]},
+  {col:'📞 Em Contato',cor:'var(--wa)',items:[
+    {n:'Roberto L.',i:'Ligação feita · Uso contínuo',v:'R$200/mês'},
+    {n:'Patricia N.',i:'WhatsApp enviado · 3 dias',v:'R$90/mês'},
+  ]},
+  {col:'🤝 Proposta Enviada',cor:'var(--su)',items:[
+    {n:'João S.',i:'Cartão fidelidade proposto',v:'R$350/mês'},
+    {n:'Marcia T.',i:'Dose Certa apresentado',v:'R$180/mês'},
+  ]},
+  {col:'✅ Convertidos',cor:'var(--go)',items:[
+    {n:'Elaine P.',i:'Cadastrada · Gold',v:'R$420/mês'},
+    {n:'Henrique B.',i:'VIP desde esta semana',v:'R$650/mês'},
+  ]},
+  {col:'❌ Perdidos',cor:'var(--re)',items:[
+    {n:'Gustavo R.',i:'Migrou para concorrente',v:'—'},
+  ]},
+];
+
+// ═══════════════════════════════════════════════════
+// CLIENTES — localStorage
+// ═══════════════════════════════════════════════════
+function loadDB(){
+  const s=localStorage.getItem('fcrm3');
+  if(s) return JSON.parse(s);
+  return [
+    {id:1,nome:'Maria Aparecida Silva',cpf:'123.456.789-00',rg:'12.345.678-9',nasc:'1958-04-12',gen:'Feminino',ec:'Viúva',prof:'Aposentada',cel:'(62)99999-1111',tel:'',email:'maria@email.com',canal:'WhatsApp',hora:'Manhã (8h-12h)',plano:'Unimed',cart:'001234567',doencas:['Hipertensão','Diabetes','Colesterol alto'],alergia:'AAS',medico:'Dr. Roberto Lima',crm:'CRM/GO 12345',obs_s:'Acompanhamento cardíaco regular',meds:'Losartana 50mg 1x/dia, Metformina 850mg 2x/dia, Atorvastatina 20mg 1x/dia',genp:'Aceita genérico',freq:'Mensal',dose:'Cadastrado ativo',ctrl:'Nenhuma',seg:'Gold',orig:'Indicação',pgto:'Convênio',ticket:280,pts:520,obs_c:'Cliente fiel há 8 anos',dataCad:'2016-03-10',ultComp:'2026-03-28',status:'Ativo'},
+    {id:2,nome:'José Carlos Rodrigues',cpf:'234.567.890-11',rg:'23.456.789-0',nasc:'1952-07-30',gen:'Masculino',ec:'Casado(a)',prof:'Aposentado',cel:'(62)98888-2222',tel:'',email:'jose@email.com',canal:'Ligação',hora:'Tarde (12h-18h)',plano:'',cart:'',doencas:['Diabetes','Cardiopatia'],alergia:'',medico:'Dr. Ana Costa',crm:'CRM/GO 67890',obs_s:'Cardiopata — usa anticoagulante',meds:'Metformina 850mg 2x/dia, Atenolol 50mg 1x/dia, AAS 100mg 1x/dia',genp:'Prefere referência',freq:'Mensal',dose:'Não cadastrado',ctrl:'Nenhuma',seg:'Silver',orig:'Passagem pela loja',pgto:'Cartão de débito',ticket:185,pts:320,obs_c:'Vem sempre com a esposa',dataCad:'2019-01-15',ultComp:'2026-03-15',status:'Ativo'},
+    {id:3,nome:'Ana Paula Souza',cpf:'345.678.901-22',rg:'',nasc:'1985-11-20',gen:'Feminino',ec:'Casado(a)',prof:'Professora',cel:'(62)97777-3333',tel:'',email:'anapaula@email.com',canal:'WhatsApp',hora:'Manhã (8h-12h)',plano:'Bradesco',cart:'999111222',doencas:['Depressão/Ansiedade'],alergia:'',medico:'Dra. Camila Fonseca',crm:'CRM/GO 54321',obs_s:'Tratamento psiquiátrico em andamento',meds:'Sertralina 50mg 1x/dia, Clonazepam 0,5mg à noite',genp:'Aceita genérico',freq:'Mensal',dose:'Não cadastrado',ctrl:'Classe C2',seg:'Bronze',orig:'Google/Redes sociais',pgto:'PIX',ticket:95,pts:145,obs_c:'Compra controlados mensalmente',dataCad:'2022-06-01',ultComp:'2026-03-22',status:'Ativo'},
+    {id:4,nome:'Francisco Lima Santos',cpf:'456.789.012-33',rg:'45.678.901-2',nasc:'1945-02-08',gen:'Masculino',ec:'Viúvo(a)',prof:'Aposentado',cel:'(62)96666-4444',tel:'',email:'',canal:'Ligação',hora:'Manhã (8h-12h)',plano:'IPSEMG',cart:'8877665544',doencas:['Hipertensão','Artrite/Artrose','Colesterol alto'],alergia:'Dipirona',medico:'Dr. Marcos Vieira',crm:'CRM/GO 11111',obs_s:'⚠️ ALÉRGICO À DIPIRONA E DERIVADOS!',meds:'Anlodipino 5mg, Atorvastatina 40mg, Omeprazol 20mg, Celecoxib 200mg',genp:'Prefere referência',freq:'Mensal',dose:'Cadastrado ativo',ctrl:'Nenhuma',seg:'VIP',orig:'Indicação',pgto:'Convênio',ticket:420,pts:890,obs_c:'Maior LTV da base — última semana de cada mês',dataCad:'2014-09-22',ultComp:'2026-04-01',status:'Ativo'},
+    {id:5,nome:'Carla Beatriz Ferreira',cpf:'567.890.123-44',rg:'',nasc:'1992-09-15',gen:'Feminino',ec:'Solteiro(a)',prof:'Enfermeira',cel:'(62)95555-5555',tel:'',email:'carla.enf@email.com',canal:'WhatsApp',hora:'Tarde (12h-18h)',plano:'Unimed',cart:'555444333',doencas:[],alergia:'',medico:'',crm:'',obs_s:'',meds:'Ciclo 21 (anticoncepcional mensal)',genp:'Aceita genérico',freq:'Mensal',dose:'Não cadastrado',ctrl:'Nenhuma',seg:'Silver',orig:'WhatsApp',pgto:'PIX',ticket:48,pts:210,obs_c:'Potencial para upgrade fidelidade',dataCad:'2023-02-10',ultComp:'2026-03-05',status:'Ativo'},
+    {id:6,nome:'Pedro Henrique Moreira',cpf:'678.901.234-55',rg:'',nasc:'1971-12-03',gen:'Masculino',ec:'Divorciado(a)',prof:'Comerciante',cel:'(62)94444-6666',tel:'',email:'pedro@empresa.com',canal:'WhatsApp',hora:'Qualquer horário',plano:'',cart:'',doencas:['Gastrite/Refluxo'],alergia:'',medico:'',crm:'',obs_s:'',meds:'Omeprazol 20mg 1x/dia',genp:'Aceita genérico',freq:'Mensal',dose:'Não cadastrado',ctrl:'Nenhuma',seg:'Bronze',orig:'Passagem pela loja',pgto:'Cartão de crédito',ticket:62,pts:85,obs_c:'',dataCad:'2024-08-20',ultComp:'2026-01-10',status:'Inativo'},
+  ];
+}
+function saveDB(a){localStorage.setItem('fcrm3',JSON.stringify(a))}
+let DB=loadDB(), editId=null;
+const CH={};
+
+// ═══════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════
+const fR=(v,d=0)=>'R$'+parseFloat(v||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fN=(v,d=1)=>parseFloat(v||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fK=v=>v>=1000?'R$'+Math.round(v/1000)+'k':fR(v);
+const ini=n=>n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const avn=n=>{const cs=['#2D6A4F','#40916C','#4895EF','#F4A261','#E63946','#F4C430','#52B788','#7c3aed'];let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%cs.length;return cs[h]};
+const age=d=>{if(!d)return'—';return Math.floor((Date.now()-new Date(d))/(365.25*24*36e5))+'a'};
+const dc=id=>{if(CH[id]){try{CH[id].destroy()}catch(e){}; delete CH[id]}};
+const maskCPF=el=>{let v=el.value.replace(/\D/g,'').slice(0,11);v=v.length>9?v.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/,'$1.$2.$3-$4'):v.length>6?v.replace(/(\d{3})(\d{3})(\d{0,3})/,'$1.$2.$3'):v.length>3?v.replace(/(\d{3})(\d{0,3})/,'$1.$2'):v;el.value=v};
+
+const segBadge=s=>{const m={VIP:'bg-vip',Gold:'bg-go',Silver:'bg-si',Bronze:'bg-br',Novo:'bg-nw'};return`<span class="badge ${m[s]||'bg-nw'}">${s}</span>`};
+const stBadge=s=>s==='Ativo'?'<span class="badge bg-g">Ativo</span>':'<span class="badge bg-r">Inativo</span>';
+
+function toast(msg,t='success'){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast '+t+' show';
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+const CO={x:{ticks:{color:'#8BA89C'},grid:{color:'rgba(42,63,80,.35)'}},y:{ticks:{color:'#8BA89C'},grid:{color:'rgba(42,63,80,.35)'}}};
+const CON={x:{ticks:{color:'#8BA89C'},grid:{display:false}},y:{ticks:{color:'#8BA89C'},grid:{color:'rgba(42,63,80,.35)'}}};
+
+// ═══════════════════════════════════════════════════
+// NAVEGAÇÃO
+// ═══════════════════════════════════════════════════
+const PAGES={
+  dashboard:{t:'Dashboard',s:'Visão geral · Farmácia Santo Agostinho · Abr/2026'},
+  clientes:{t:'Clientes',s:'Base completa de cadastros CRM'},
+  pipeline:{t:'Pipeline CRM',s:'Gestão de oportunidades e conversão'},
+  kpis:{t:'KPIs Avançados',s:'LTV · Cohort · RFM · Churn'},
+  medicamentos:{t:'Medicamentos',s:'Portfólio · Curva ABC · Margens'},
+  alertas:{t:'Alertas',s:'Avisos ativos e ações prioritárias'},
+  fidelidade:{t:'Fidelidade',s:'Pontos · Níveis · Ranking'},
+  integracoes:{t:'Integrações API',s:'WhatsApp · Gmail · Google Sheets · Drive'},
+};
+
+function nav(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  const vEl=document.getElementById('v-'+id);
+  if(!vEl)return;
+  vEl.classList.add('on');
+  document.querySelectorAll('.ni').forEach(n=>{if((n.getAttribute('onclick')||'').includes("'"+id+"'"))n.classList.add('on')});
+  const p=PAGES[id]||{t:id,s:''};
+  document.getElementById('page-title').textContent=p.t;
+  document.getElementById('page-sub').textContent=p.s;
+  const pc=document.getElementById('period-ctrl');
+  if(pc) pc.style.display=id==='dashboard'?'flex':'none';
+  const fns={dashboard:renderDash,clientes:renderCli,pipeline:renderPipe,kpis:renderKPIs,medicamentos:renderMeds,alertas:renderAlertas,fidelidade:renderFidel,integracoes:renderInt};
+  if(fns[id]) fns[id]();
+}
+
+function setPeriod(btn){
+  document.querySelectorAll('.seg-b').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════
+function renderDash(){
+  // Tabela recente
+  document.getElementById('dash-tbl').innerHTML=DB.slice(-5).reverse().map(c=>`<tr>
+    <td><div class="cc"><div class="av" style="background:${avn(c.nome)}">${ini(c.nome)}</div><div><div class="cc-name">${c.nome}</div><div class="cc-sub2">${age(c.nasc)} · ${c.cel}</div></div></div></td>
+    <td>${segBadge(c.seg)}</td>
+    <td style="font-size:11px;color:var(--tm)">${c.ultComp||'—'}</td>
+    <td style="color:var(--ac);font-weight:600">${fR(c.ticket,2)}</td>
+  </tr>`).join('');
+  // Timeline
+  document.getElementById('dash-tl').innerHTML=[
+    {ic:'💊',bg:'rgba(82,183,136,.15)',co:'var(--su)',t:`Renovação — ${DB[0]?.nome.split(' ').slice(0,2).join(' ')}`,m:'Hoje 09:14 · Losartana 50mg'},
+    {ic:'📞',bg:'rgba(72,149,239,.15)',co:'var(--in)',t:`Follow-up — ${DB[1]?.nome.split(' ')[0]}`,m:'Hoje 08:30 · Adesão ao tratamento'},
+    {ic:'⭐',bg:'rgba(244,196,48,.15)',co:'var(--go)',t:`Upgrade VIP — ${DB[3]?.nome.split(' ').slice(0,2).join(' ')}`,m:`Ontem 18:45 · ${DB[3]?.pts} pontos`},
+    {ic:'⚠️',bg:'rgba(230,57,70,.15)',co:'var(--re)',t:`Alerta churn — ${DB[5]?.nome.split(' ')[0]}`,m:`Último: ${DB[5]?.ultComp} · +45 dias`},
+    {ic:'🆕',bg:'rgba(82,183,136,.15)',co:'var(--su)',t:`Novo — ${DB[4]?.nome.split(' ').slice(0,2).join(' ')}`,m:`${DB[4]?.dataCad} · Via ${DB[4]?.orig}`},
+  ].map(a=>`<li class="tl-item"><div class="tl-dot" style="background:${a.bg};color:${a.co}">${a.ic}</div><div class="tl-body"><div class="tl-title">${a.t}</div><div class="tl-meta">${a.m}</div></div></li>`).join('');
+
+  // Charts
+  dc('cReceita');
+  CH.cReceita=new Chart(document.getElementById('cReceita'),{type:'bar',
+    data:{labels:MD.meses,datasets:[
+      {label:'Receita',data:MD.rec,backgroundColor:'rgba(82,183,136,.65)',borderRadius:4,yAxisID:'y'},
+      {label:'Atendimentos',data:MD.cli,type:'line',borderColor:'#4895EF',backgroundColor:'rgba(72,149,239,.08)',tension:.4,pointRadius:4,fill:true,yAxisID:'y2'},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index'},
+      plugins:{legend:{labels:{color:'#8BA89C',font:{size:10},boxWidth:12}}},
+      scales:{x:{...CON.x},y:{ticks:{color:'#8BA89C',callback:v=>'R$'+Math.round(v/1000)+'k'},grid:{color:'rgba(42,63,80,.35)'}},y2:{position:'right',ticks:{color:'#4895EF',font:{size:10}},grid:{display:false}}}}
+  });
+
+  dc('cPgto');
+  CH.cPgto=new Chart(document.getElementById('cPgto'),{type:'doughnut',
+    data:{labels:['Cartão 46%','PIX 29%','Dinheiro 23%','Convênio 2%'],
+      datasets:[{data:[77829,48746,39516,2983],backgroundColor:['#4895EF','#52B788','#F4A261','#F4C430'],borderWidth:0,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom',labels:{color:'#8BA89C',font:{size:11},boxWidth:12,padding:10}}}}
+  });
+
+  dc('cAtend');
+  CH.cAtend=new Chart(document.getElementById('cAtend'),{type:'bar',
+    data:{labels:ATEND.map(a=>a.n),datasets:[
+      {label:'Desc% Mar/26',data:ATEND.map(a=>a.d[5]),backgroundColor:ATEND.map(a=>a.d[5]>a.meta?'rgba(230,57,70,.8)':'rgba(82,183,136,.75)'),borderRadius:4},
+      {label:'Meta',data:ATEND.map(a=>a.meta),type:'line',borderColor:'rgba(244,196,48,.8)',pointRadius:4,borderDash:[4,4],borderWidth:2,fill:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8BA89C',font:{size:10},boxWidth:12}}},
+      scales:{x:{...CON.x},y:{ticks:{color:'#8BA89C',callback:v=>v+'%'},grid:{color:'rgba(42,63,80,.35)'},min:0,max:9}}}
+  });
+
+  dc('cHorario');
+  CH.cHorario=new Chart(document.getElementById('cHorario'),{type:'bar',
+    data:{labels:['08','09','10','11','12','13','14','15','16','17','18','19','20'],
+      datasets:[{data:[6853,18120,22528,19330,11253,9344,11340,8917,8399,11800,12889,9533,1546],
+        backgroundColor:(ctx)=>{const mx=22528;const v=ctx.dataset.data[ctx.dataIndex];return v===mx?'rgba(244,196,48,.9)':v<5000?'rgba(230,57,70,.5)':'rgba(72,149,239,.65)'},borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#8BA89C',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#8BA89C',callback:v=>'R$'+Math.round(v/1000)+'k',font:{size:9}},grid:{color:'rgba(42,63,80,.35)'}}}}
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// CLIENTES
+// ═══════════════════════════════════════════════════
+function renderCli(){
+  document.getElementById('kc-tot').textContent=DB.length;
+  document.getElementById('kc-go').textContent=DB.filter(c=>['Gold','VIP'].includes(c.seg)).length;
+  document.getElementById('kc-ct').textContent=DB.filter(c=>c.meds?.trim()).length;
+  const mo=new Date(); mo.setMonth(mo.getMonth()-1);
+  document.getElementById('kc-nw').textContent=DB.filter(c=>new Date(c.dataCad)>=mo).length;
+  renderTbl();
+}
+
+function renderTbl(){
+  const bq=(document.getElementById('sc').value||'').toLowerCase();
+  const fs=document.getElementById('sf').value;
+  const fst=document.getElementById('ss').value;
+  const lista=DB.filter(c=>{
+    const ob=!bq||(c.nome||'').toLowerCase().includes(bq)||(c.cpf||'').includes(bq)||(c.meds||'').toLowerCase().includes(bq)||(c.doencas||[]).join(' ').toLowerCase().includes(bq);
+    return ob&&(!fs||c.seg===fs)&&(!fst||c.status===fst);
+  });
+  document.getElementById('c-tbl').innerHTML=lista.map(c=>`<tr>
+    <td><div class="cc"><div class="av" style="background:${avn(c.nome)}">${ini(c.nome)}</div><div><div class="cc-name">${c.nome}</div><div class="cc-sub2">${age(c.nasc)} · ${c.doencas?.length?'<span style="color:var(--wa)">'+c.doencas[0]+'</span>':'Geral'}</div></div></div></td>
+    <td style="font-family:monospace;font-size:11px;color:var(--tm)">${c.cpf||'—'}</td>
+    <td style="font-size:12px">${c.cel||'—'}</td>
+    <td>${segBadge(c.seg)}</td>
+    <td style="font-size:11px;color:var(--tm);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.doencas?.slice(0,2).join(', ')||'—'}</td>
+    <td style="color:var(--ac);font-weight:600;font-size:12px">${fR(c.ticket,2)}</td>
+    <td style="font-size:11px;color:var(--tm)">${c.ultComp||'—'}</td>
+    <td>${stBadge(c.status||'Ativo')}</td>
+    <td style="white-space:nowrap">
+      <button class="btn btn-o btn-xs" onclick="editCad(${c.id})">✏️</button>
+      <button class="btn btn-xs" style="background:rgba(230,57,70,.15);color:var(--re);border:1px solid rgba(230,57,70,.3)" onclick="delCad(${c.id})">🗑</button>
+    </td>
+  </tr>`).join('');
+  document.getElementById('c-cnt').textContent=`${lista.length} de ${DB.length} clientes`;
+}
+
+function expCSV(){
+  const h='ID,Nome,CPF,Nasc,Telefone,Email,Segmento,Doenças,Medicamentos,Ticket,Pontos,Cadastro,Últ.Compra,Status';
+  const r=DB.map(c=>[c.id,`"${c.nome}"`,c.cpf,c.nasc,c.cel,c.email,c.seg,`"${(c.doencas||[]).join(';')}"`,`"${c.meds||''}"`,c.ticket,c.pts,c.dataCad,c.ultComp,c.status].join(','));
+  const b=new Blob(['\ufeff'+h+'\n'+r.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='clientes_farmacrm_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  toast('CSV exportado com '+DB.length+' clientes!');
+}
+
+// ═══════════════════════════════════════════════════
+// CADASTRO MODAL
+// ═══════════════════════════════════════════════════
+function openCad(){
+  if(!editId){
+    document.getElementById('mo-ttl').textContent='Novo Cliente';
+    document.getElementById('f-id').value='';
+    ['f-nome','f-cpf','f-rg','f-cel','f-tel','f-email','f-plano','f-cart','f-alergia','f-medico','f-crm','f-obs-s','f-meds','f-obs-c'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+    document.getElementById('f-pts').value='0';
+    document.getElementById('f-ticket').value='55';
+    document.querySelectorAll('input[name="dc"]').forEach(cb=>cb.checked=false);
+  }
+  document.getElementById('modal').classList.add('open');
+}
+function closeCad(){document.getElementById('modal').classList.remove('open');editId=null;document.getElementById('mo-ttl').textContent='Novo Cliente'}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeCad()});
+
+function editCad(id){
+  const c=DB.find(x=>x.id===id);if(!c)return;
+  editId=id;
+  document.getElementById('mo-ttl').textContent='Editar — '+c.nome;
+  const sv=(fid,val)=>{const el=document.getElementById(fid);if(el)el.value=val||''};
+  sv('f-id',c.id); sv('f-nome',c.nome); sv('f-cpf',c.cpf); sv('f-rg',c.rg); sv('f-nasc',c.nasc);
+  sv('f-gen',c.gen); sv('f-ec',c.ec); sv('f-prof',c.prof); sv('f-cel',c.cel); sv('f-tel',c.tel);
+  sv('f-email',c.email); sv('f-canal',c.canal); sv('f-hora',c.hora); sv('f-plano',c.plano);
+  sv('f-cart',c.cart); sv('f-alergia',c.alergia); sv('f-medico',c.medico); sv('f-crm',c.crm);
+  sv('f-obs-s',c.obs_s); sv('f-meds',c.meds); sv('f-genp',c.genp); sv('f-freq',c.freq);
+  sv('f-dose',c.dose); sv('f-ctrl',c.ctrl); sv('f-seg',c.seg); sv('f-orig',c.orig);
+  sv('f-pgto',c.pgto); sv('f-ticket',c.ticket); sv('f-pts',c.pts); sv('f-obs-c',c.obs_c);
+  document.querySelectorAll('input[name="dc"]').forEach(cb=>cb.checked=(c.doencas||[]).includes(cb.value));
+  openCad();
+}
+
+function delCad(id){
+  if(!confirm('Remover este cliente?'))return;
+  DB=DB.filter(c=>c.id!==id);saveDB(DB);renderCli();toast('Cliente removido.','error');
+}
+
+function saveCad(){
+  const nome=document.getElementById('f-nome').value.trim();
+  if(!nome){toast('Informe o nome.','error');return;}
+  const g=id=>document.getElementById(id)?.value;
+  const doencas=[...document.querySelectorAll('input[name="dc"]:checked')].map(cb=>cb.value);
+  const obj={
+    id:editId||Date.now(),nome,cpf:g('f-cpf'),rg:g('f-rg'),nasc:g('f-nasc'),gen:g('f-gen'),ec:g('f-ec'),prof:g('f-prof'),
+    cel:g('f-cel'),tel:g('f-tel'),email:g('f-email'),canal:g('f-canal'),hora:g('f-hora'),
+    plano:g('f-plano'),cart:g('f-cart'),doencas,alergia:g('f-alergia'),medico:g('f-medico'),crm:g('f-crm'),obs_s:g('f-obs-s'),
+    meds:g('f-meds'),genp:g('f-genp'),freq:g('f-freq'),dose:g('f-dose'),ctrl:g('f-ctrl'),
+    seg:g('f-seg'),orig:g('f-orig'),pgto:g('f-pgto'),
+    ticket:parseFloat(g('f-ticket'))||55,pts:parseInt(g('f-pts'))||0,obs_c:g('f-obs-c'),
+    status:'Ativo',
+    dataCad:editId?DB.find(c=>c.id===editId)?.dataCad:new Date().toISOString().slice(0,10),
+    ultComp:new Date().toISOString().slice(0,10),
+  };
+  if(editId){const i=DB.findIndex(c=>c.id===editId);if(i>=0)DB[i]=obj;}
+  else DB.push(obj);
+  saveDB(DB);closeCad();renderCli();toast(editId?'Cliente atualizado!':'Cliente cadastrado! ✓');
+}
+
+// ═══════════════════════════════════════════════════
+// PIPELINE
+// ═══════════════════════════════════════════════════
+function renderPipe(){
+  document.getElementById('pipeline-board').innerHTML=PIPE.map(col=>`
+    <div class="pipe-col">
+      <div class="pipe-hd"><div class="pipe-title" style="color:${col.cor}">${col.col}</div><span class="pipe-cnt">${col.items.length}</span></div>
+      ${col.items.map(item=>`<div class="pipe-card"><div class="pc-name">${item.n}</div><div class="pc-info">${item.i}</div><div class="pc-val">${item.v}</div></div>`).join('')}
+    </div>`).join('');
+  dc('cFunnel');
+  CH.cFunnel=new Chart(document.getElementById('cFunnel'),{type:'bar',
+    data:{labels:['Prospect→Contato','Contato→Proposta','Proposta→Conv.'],
+      datasets:[{data:[56,70,74],backgroundColor:['rgba(72,149,239,.7)','rgba(244,162,97,.7)','rgba(82,183,136,.7)'],borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#8BA89C',callback:v=>v+'%'},max:100,grid:{color:'rgba(42,63,80,.35)'}},y:{ticks:{color:'#8BA89C',font:{size:10}},grid:{display:false}}}}
+  });
+  dc('cTempo');
+  CH.cTempo=new Chart(document.getElementById('cTempo'),{type:'bar',
+    data:{labels:['Prospect','Em Contato','Proposta','Conversão'],
+      datasets:[{data:[3.2,5.1,4.8,2.3],backgroundColor:'rgba(244,196,48,.6)',borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{...CON.x},y:{ticks:{color:'#8BA89C',callback:v=>v+'d'},grid:{color:'rgba(42,63,80,.35)'}}}}
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// KPIs
+// ═══════════════════════════════════════════════════
+function renderKPIs(){
+  dc('cRFM');
+  CH.cRFM=new Chart(document.getElementById('cRFM'),{type:'bar',
+    data:{labels:['Campeões','Fiéis','Potenciais','Novos','Em risco','Inativos'],
+      datasets:[{data:[412,820,540,148,31,180],backgroundColor:['rgba(244,196,48,.85)','rgba(82,183,136,.85)','rgba(72,149,239,.85)','rgba(82,183,136,.5)','rgba(230,57,70,.75)','rgba(180,180,200,.5)'],borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{...CON.x},y:{ticks:{color:'#8BA89C'},grid:{color:'rgba(42,63,80,.35)'}}}}
+  });
+  dc('cCohort');
+  CH.cCohort=new Chart(document.getElementById('cCohort'),{type:'line',
+    data:{labels:['Mês 1','Mês 2','Mês 3','Mês 4','Mês 5','Mês 6'],datasets:[
+      {label:'Out/25',data:[100,74,68,65,64,63],borderColor:'#4895EF',tension:.4,pointRadius:3,fill:false},
+      {label:'Nov/25',data:[100,71,66,63,62,null],borderColor:'#52B788',tension:.4,pointRadius:3,fill:false},
+      {label:'Dez/25',data:[100,76,70,68,null,null],borderColor:'#F4C430',tension:.4,pointRadius:3,fill:false},
+      {label:'Jan/26',data:[100,73,68,null,null,null],borderColor:'#F4A261',tension:.4,pointRadius:3,fill:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,spanGaps:false,plugins:{legend:{labels:{color:'#8BA89C',font:{size:10},boxWidth:12}}},
+      scales:{x:{...CO.x},y:{...CO.y,ticks:{color:'#8BA89C',callback:v=>v+'%'},max:105}}}
+  });
+  dc('cLTV');
+  CH.cLTV=new Chart(document.getElementById('cLTV'),{type:'bar',
+    data:{labels:['< R$500','R$500-1k','R$1k-2k','R$2k-5k','> R$5k'],
+      datasets:[{data:[840,1200,1500,1020,272],backgroundColor:'rgba(82,183,136,.7)',borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{...CON.x},y:{ticks:{color:'#8BA89C'},grid:{color:'rgba(42,63,80,.35)'}}}}
+  });
+  dc('cChurn');
+  CH.cChurn=new Chart(document.getElementById('cChurn'),{type:'line',
+    data:{labels:MD.meses,datasets:[{label:'Churn %',data:[3.8,4.2,3.6,4.1,4.9,3.7],borderColor:'#E63946',backgroundColor:'rgba(230,57,70,.1)',tension:.4,fill:true,pointRadius:4,pointBackgroundColor:'#E63946'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{...CO.x},y:{...CO.y,ticks:{color:'#8BA89C',callback:v=>v+'%'}}}}
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// MEDICAMENTOS
+// ═══════════════════════════════════════════════════
+function renderMeds(){
+  dc('cMeds');
+  CH.cMeds=new Chart(document.getElementById('cMeds'),{type:'bar',
+    data:{labels:TOP_PROD.map(p=>p.n.slice(0,24)+'…'),
+      datasets:[{data:TOP_PROD.map(p=>p.r),backgroundColor:TOP_PROD.map(p=>p.m<50?'rgba(230,57,70,.8)':'rgba(82,183,136,.75)'),borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#8BA89C',callback:v=>'R$'+Math.round(v/1000)+'k'},grid:{color:'rgba(42,63,80,.35)'}},y:{ticks:{color:'#8BA89C',font:{size:10}},grid:{display:false}}}}
+  });
+  document.getElementById('rk-meds').innerHTML=CATS.map((c,i)=>`<li class="ri">
+    <div class="rn">${i+1}</div>
+    <div class="ri-info"><div class="ri-name">${c.c}</div><div class="ri-sub">${c.p} produtos</div></div>
+    <div class="ri-val">${fK(c.r)}</div>
+  </li>`).join('');
+  document.getElementById('tbl-rev').innerHTML=REVISAR.map(p=>`<tr>
+    <td style="color:var(--wa);font-weight:500">${p.p}</td>
+    <td style="font-size:11px;color:var(--tm)">${p.c}</td>
+    <td style="color:var(--ac);font-weight:600">${fK(p.r)}</td>
+    <td><span style="color:var(--re);font-weight:600">${fN(p.m)}% markup</span></td>
+    <td style="color:var(--su);font-size:11px">Sugerir: ${fR(p.sug,2)}</td>
+    <td><span class="badge bg-r">Reajustar</span></td>
+  </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// ALERTAS
+// ═══════════════════════════════════════════════════
+function renderAlertas(){
+  const churn=DB.filter(c=>{if(!c.ultComp)return false;return(Date.now()-new Date(c.ultComp))/(864e5)>30});
+  document.getElementById('ka-ch').textContent=churn.length;
+  document.getElementById('ka-al').textContent=churn.length+REVISAR.length+1;
+  document.getElementById('ka-ct').textContent=DB.filter(c=>c.meds?.trim()).length;
+  const nb=document.getElementById('nb');
+  if(nb){nb.textContent=churn.length;nb.style.display=churn.length?'inline-block':'none'}
+  const alertas=[];
+  churn.forEach(c=>{
+    const d=Math.round((Date.now()-new Date(c.ultComp))/864e5);
+    alertas.push({t:'danger',ic:'⚠️',ti:`Risco de churn — ${c.nome}`,de:`Sem compras há ${d} dias · ${c.seg} · ${c.cel}`,ac:'Contatar agora'});
+  });
+  REVISAR.slice(0,4).forEach(p=>alertas.push({t:'warning',ic:'💸',ti:`Preço abaixo da meta — ${p.p}`,de:`Markup ${fN(p.m)}% · Receita ${fK(p.r)} · Sugestão: ${fR(p.sug,2)}`,ac:'Revisar preço'}));
+  const alg=DB.filter(c=>c.alergia?.trim());
+  if(alg.length) alertas.push({t:'danger',ic:'🚨',ti:`${alg.length} clientes com alergias cadastradas`,de:'Atenção especial na dispensação de medicamentos semelhantes.',ac:'Ver lista'});
+  alertas.push({t:'warning',ic:'📊',ti:'Gilson: desconto sistemático acima da meta',de:'Média 6,48% · Meta 4,0% · Impacto estimado -R$900/mês',ac:'Conversar'});
+  document.getElementById('alertas-list').innerHTML=alertas.map(a=>`
+    <div class="al al-${a.t==='danger'?'r':'w'}" style="justify-content:space-between;align-items:center">
+      <div style="display:flex;gap:10px;align-items:center;flex:1">${a.ic}<div><strong>${a.ti}</strong><br><span style="font-size:11px">${a.de}</span></div></div>
+      <button class="btn btn-o btn-xs" style="flex-shrink:0;margin-left:12px">${a.ac}</button>
+    </div>`).join('');
+  dc('cAlertas');
+  CH.cAlertas=new Chart(document.getElementById('cAlertas'),{type:'line',
+    data:{labels:MD.meses,datasets:[
+      ...ATEND.map((a,i)=>({label:a.n,data:a.d,borderColor:['#52B788','#4895EF','#F4C430','#E63946','#F4A261'][i],tension:.4,pointRadius:3,fill:false})),
+      {label:'Meta 4%',data:[4,4,4,4,4,4],borderColor:'rgba(255,255,255,.2)',borderDash:[5,5],pointRadius:0,borderWidth:1,fill:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8BA89C',font:{size:10},boxWidth:12,padding:8}}},
+      scales:{x:{...CO.x},y:{...CO.y,ticks:{color:'#8BA89C',callback:v=>v+'%'},min:0,max:10}}}
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// FIDELIDADE
+// ═══════════════════════════════════════════════════
+function renderFidel(){
+  const sg={VIP:0,Gold:0,Silver:0,Bronze:0,Novo:0};
+  DB.forEach(c=>{const s=c.seg||'Novo';if(sg[s]!==undefined)sg[s]++});
+  document.getElementById('kf-go').textContent=sg.VIP+sg.Gold;
+  document.getElementById('kf-si').textContent=sg.Silver;
+  document.getElementById('kf-br').textContent=sg.Bronze;
+  document.getElementById('kf-nw').textContent=sg.Novo;
+  dc('cFidel');
+  CH.cFidel=new Chart(document.getElementById('cFidel'),{type:'doughnut',
+    data:{labels:['VIP','Gold','Silver','Bronze','Novo'],
+      datasets:[{data:[sg.VIP,sg.Gold,sg.Silver,sg.Bronze,sg.Novo],backgroundColor:['#52B788','#F4C430','#B4B4C8','#CD7F32','#4895EF'],borderWidth:0,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{color:'#8BA89C',font:{size:11},boxWidth:12,padding:10}}}}
+  });
+  document.getElementById('rk-fidel').innerHTML=DB.slice().sort((a,b)=>b.pts-a.pts).slice(0,7).map((c,i)=>`<li class="ri">
+    <div class="rn" style="color:${['#F4C430','#B4B4C8','#CD7F32'][i]||'var(--tm)'}">${i+1}</div>
+    <div class="ri-info"><div class="ri-name">${c.nome}</div><div class="ri-sub">${c.seg} · ${c.doencas?.length?c.doencas[0]:'Geral'}</div></div>
+    <div class="ri-val">⭐ ${c.pts} pts</div>
+  </li>`).join('');
+  dc('cPontos');
+  CH.cPontos=new Chart(document.getElementById('cPontos'),{type:'bar',
+    data:{labels:MD.meses,datasets:[
+      {label:'Emitidos',data:[8200,7100,9100,8500,7800,9400],backgroundColor:'rgba(244,196,48,.75)',borderRadius:4},
+      {label:'Resgatados',data:[3100,2800,4200,3600,3100,4100],backgroundColor:'rgba(82,183,136,.65)',borderRadius:4},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8BA89C',font:{size:10},boxWidth:12}}},
+      scales:{x:{...CON.x},y:{ticks:{color:'#8BA89C'},grid:{color:'rgba(42,63,80,.35)'}}}}
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// INTEGRAÇÕES
+// ═══════════════════════════════════════════════════
+const INT_KEYS={wa:['wa-phone','wa-token','wa-wabaid'],gmail:['gm-from','gm-pass','gm-to'],sheets:['sh-url','sh-id','sh-aba'],drive:['dr-cid','dr-key','dr-folder']};
+
+function renderInt(){
+  // Carregar configurações salvas
+  ['wa','gmail','sheets','drive'].forEach(k=>{
+    const saved=JSON.parse(localStorage.getItem('fcrm_int_'+k)||'{}');
+    (INT_KEYS[k]||[]).forEach(id=>{const el=document.getElementById(id);if(el&&saved[id])el.value=saved[id]});
+    updateIntStatus(k, saved._connected);
+  });
+}
+
+function saveInt(k){
+  const data={};
+  (INT_KEYS[k]||[]).forEach(id=>{const el=document.getElementById(id);if(el)data[id]=el.value.trim()});
+  const hasData=Object.values(data).some(v=>v.length>0);
+  data._connected=hasData;
+  localStorage.setItem('fcrm_int_'+k,JSON.stringify(data));
+  updateIntStatus(k,hasData);
+  if(hasData) toast('Configuração de '+k.toUpperCase()+' salva!');
+  else toast('Configuração limpa.','info');
+}
+
+function clearInt(k){
+  (INT_KEYS[k]||[]).forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  localStorage.removeItem('fcrm_int_'+k);
+  updateIntStatus(k,false);
+  const log=document.getElementById('log-'+k);
+  if(log){log.style.display='none';log.innerHTML=''}
+  toast('Integração '+k.toUpperCase()+' removida.','info');
+}
+
+function updateIntStatus(k,connected){
+  const st=document.getElementById('st-'+k);
+  const card=document.getElementById('int-'+k);
+  const badge=document.getElementById('badge-'+k);
+  if(!st)return;
+  if(connected){
+    st.innerHTML='<div class="dot-g"></div><span style="color:var(--su)">Configurado — aguardando teste</span>';
+    if(card)card.classList.add('connected');
+    if(badge){badge.textContent='Configurado';badge.className='badge bg-o'}
+  } else {
+    st.innerHTML='<div class="dot-r"></div><span style="color:var(--tm)">Não configurado</span>';
+    if(card){card.classList.remove('connected');card.classList.remove('error')}
+    if(badge){badge.textContent='Desconectado';badge.className='badge bg-r'}
+  }
+}
+
+async function testInt(k){
+  const log=document.getElementById('log-'+k);
+  if(!log)return;
+  log.style.display='block';
+  const now=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const addLog=(msg,cls='')=>{ log.innerHTML+=`<div class="${cls}">[${now()}] ${msg}</div>`; log.scrollTop=log.scrollHeight};
+  const saved=JSON.parse(localStorage.getItem('fcrm_int_'+k)||'{}');
+  log.innerHTML='';
+  if(k==='sheets'){
+    const url=saved['sh-url'];
+    if(!url){addLog('⚠ URL do Apps Script não configurada.','wa');return}
+    addLog('→ Enviando ping para o Apps Script…');
+    try{
+      const r=await fetch(url,{method:'POST',body:JSON.stringify({action:'ping'}),mode:'no-cors'});
+      addLog('✓ Requisição enviada (no-cors). Verifique a planilha para confirmar.','ok');
+      updateIntStatus(k,true);
+      const saved2=JSON.parse(localStorage.getItem('fcrm_int_'+k)||'{}');
+      saved2._connected=true;localStorage.setItem('fcrm_int_'+k,JSON.stringify(saved2));
+      document.getElementById('badge-'+k).textContent='Conectado';
+      document.getElementById('badge-'+k).className='badge bg-g';
+    }catch(e){addLog('✗ Erro: '+e.message,'er')}
+    return;
+  }
+  const fieldChecks={
+    wa:{fields:['wa-phone','wa-token','wa-wabaid'],labels:['Phone Number ID','Access Token','WABA ID']},
+    gmail:{fields:['gm-from','gm-pass','gm-to'],labels:['Remetente','App Password','Destinatário']},
+    drive:{fields:['dr-cid','dr-key','dr-folder'],labels:['Client ID','API Key','Folder ID']},
+  };
+  const fc=fieldChecks[k];
+  if(fc){
+    let ok=true;
+    fc.fields.forEach((f,i)=>{
+      const v=saved[f]||'';
+      if(v){addLog(`✓ ${fc.labels[i]}: configurado (${v.length} chars)`,'ok')}
+      else{addLog(`✗ ${fc.labels[i]}: não informado — preencha o campo`,'er');ok=false}
+    });
+    if(ok){
+      addLog('→ Validação local concluída. Para testar a conexão real, use um backend ou proxy CORS.','wa');
+      updateIntStatus(k,true);
+      saved._connected=true;localStorage.setItem('fcrm_int_'+k,JSON.stringify(saved));
+    }
+  }
+}
+
+async function syncSheets(){
+  const saved=JSON.parse(localStorage.getItem('fcrm_int_sheets')||'{}');
+  const url=saved['sh-url'];
+  const log=document.getElementById('log-sheets');
+  if(!url){toast('Configure a URL do Apps Script primeiro.','error');return}
+  log.style.display='block';
+  const now=()=>new Date().toLocaleTimeString('pt-BR');
+  log.innerHTML=`<div>[${now()}] → Iniciando sincronização de ${DB.length} clientes…</div>`;
+  try{
+    await fetch(url,{method:'POST',body:JSON.stringify({action:'sync_clientes',clientes:DB}),mode:'no-cors'});
+    log.innerHTML+=`<div class="ok">[${now()}] ✓ Dados enviados! Verifique a aba "Clientes" na planilha.</div>`;
+    toast('Sincronizado com Google Sheets! '+DB.length+' clientes.');
+  }catch(e){
+    log.innerHTML+=`<div class="er">[${now()}] ✗ Erro: ${e.message}</div>`;
+    toast('Erro ao sincronizar.','error');
+  }
+}
+
+function copyScript(){
+  const txt=document.getElementById('apps-script').textContent;
+  navigator.clipboard.writeText(txt).then(()=>toast('Script copiado! Cole no Apps Script do Google Sheets.'));
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+if(window.innerWidth<=768){
+  const mb=document.getElementById('menu-btn');
+  if(mb)mb.style.display='inline-flex';
+}
+window.addEventListener('resize',()=>{
+  const mb=document.getElementById('menu-btn');
+  if(mb)mb.style.display=window.innerWidth<=768?'inline-flex':'none';
+});
+
+setTimeout(()=>{ renderDash(); renderAlertas(); },80);
+</script>
+</body>
+</html>
