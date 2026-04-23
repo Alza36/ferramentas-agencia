@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ferramentas da Agência</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #111111;
+  --card: #161616;
+  --border: #222222;
+  --text: #e8e4dc;
+  --muted: #666660;
+  --accent: #e8c547;
+  --accent2: #4caf78;
+  --accent3: #5c9ee0;
+  --accent4: #c47d2a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* GRID BG */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(232,197,71,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232,197,71,0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrapper {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 72px 24px 100px;
+  position: relative;
+  z-index: 1;
+}
+
+/* HEADER */
+header {
+  margin-bottom: 72px;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 40px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.logo-text {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 2px;
+  color: var(--text);
+  line-height: 1;
+}
+
+.logo-sub {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+.header-tag {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 6px 14px;
+  border-radius: 100px;
+}
+
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(52px, 10vw, 96px);
+  line-height: 0.9;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+.hero-title span { color: var(--accent); }
+
+.hero-desc {
+  font-size: 16px;
+  color: var(--muted);
+  font-weight: 300;
+  max-width: 480px;
+  line-height: 1.7;
+}
+
+/* STATS ROW */
+.stats {
+  display: flex;
+  gap: 32px;
+  margin-top: 36px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  color: var(--accent);
+  line-height: 1;
+  letter-spacing: 1px;
+}
+
+.stat-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* SECTION LABEL */
+.section-label {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* CARDS GRID */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 56px;
+}
+
+@media (max-width: 600px) {
+  .tools-grid { grid-template-columns: 1fr; }
+}
+
+.tool-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 28px 28px 24px;
+  text-decoration: none;
+  color: var(--text);
+  display: block;
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.tool-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--card-accent, var(--accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+
+.tool-card:hover {
+  border-color: var(--card-accent, var(--accent));
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+}
+
+.tool-card:hover::before { transform: scaleX(1); }
+
+.card-icon {
+  font-size: 28px;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.card-tag {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--card-accent, var(--accent));
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.card-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+  line-height: 1.1;
+}
+
+.card-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  font-weight: 300;
+  margin-bottom: 20px;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.card-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.badge-sheets {
+  background: rgba(76,175,120,0.12);
+  color: var(--accent2);
+  border: 1px solid rgba(76,175,120,0.25);
+}
+
+.badge-html {
+  background: rgba(92,158,224,0.12);
+  color: var(--accent3);
+  border: 1px solid rgba(92,158,224,0.25);
+}
+
+.badge-react {
+  background: rgba(232,197,71,0.12);
+  color: var(--accent);
+  border: 1px solid rgba(232,197,71,0.25);
+}
+
+.card-arrow {
+  font-size: 16px;
+  color: var(--muted);
+  transition: all 0.2s;
+}
+
+.tool-card:hover .card-arrow {
+  color: var(--card-accent, var(--accent));
+  transform: translateX(4px);
+}
+
+/* CARD — MAPA MENTAL (externo) */
+.card-external::after {
+  content: '↗';
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* MAPA MENTAL — card grande */
+.tool-card-wide {
+  grid-column: 1 / -1;
+}
+
+/* FOOTER */
+.hub-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer-text {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.footer-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent2);
+  display: inline-block;
+  margin-right: 6px;
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ENTRADA ANIMADA */
+.tool-card {
+  animation: fadeUp 0.5s ease both;
+}
+
+.tool-card:nth-child(1) { animation-delay: 0.05s; }
+.tool-card:nth-child(2) { animation-delay: 0.10s; }
+.tool-card:nth-child(3) { animation-delay: 0.15s; }
+.tool-card:nth-child(4) { animation-delay: 0.20s; }
+.tool-card:nth-child(5) { animation-delay: 0.25s; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <div class="logo">
+        <div class="logo-icon">⚡</div>
+        <div>
+          <div class="logo-text">Agência</div>
+          <div class="logo-sub">Hub de Ferramentas</div>
+        </div>
+      </div>
+      <div class="header-tag">v1.0 · 2025</div>
+    </div>
+
+    <div class="hero-title">
+      TODAS AS<br>
+      <span>FERRAMENTAS</span><br>
+      EM UM LUGAR
+    </div>
+    <p class="hero-desc">Seus documentos, guias e sistemas operacionais da agência — acessíveis de qualquer dispositivo, a qualquer hora.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-num">4</span>
+        <span class="stat-label">Ferramentas</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">☁</span>
+        <span class="stat-label">Cloud Save</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">∞</span>
+        <span class="stat-label">Acesso</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- FERRAMENTAS -->
+  <div class="section-label">Ferramentas disponíveis</div>
+
+  <div class="tools-grid">
+
+    <!-- MANUAL DA AGÊNCIA -->
+    <a class="tool-card" href="manual-agencia.html" style="--card-accent: #e8c547;">
+      <span class="card-icon">📋</span>
+      <div class="card-tag">Processo · Checklist</div>
+      <div class="card-title">Manual Operacional da Agência</div>
+      <div class="card-desc">42 passos dos processos completos da agência — do primeiro contato ao relatório mensal. Progresso salvo automaticamente no Google Sheets.</div>
+      <div class="card-footer">
+        <div class="card-badges">
+          <span class="badge badge-sheets">☁ Google Sheets</span>
+          <span class="badge badge-html">HTML</span>
+        </div>
+        <span class="card-arrow">→</span>
+      </div>
+    </a>
+
+    <!-- FLUXO FARMÁCIA -->
+    <a class="tool-card" href="fluxo-farmacia.html" style="--card-accent: #4caf78;">
+      <span class="card-icon">💊</span>
+      <div class="card-tag">Marketing · Automação</div>
+      <div class="card-title">Fluxo de Marketing da Farmácia</div>
+      <div class="card-desc">Como funciona recompra automática, abandono de carrinho, sazonalidade e fidelização na prática. Guia visual e interativo.</div>
+      <div class="card-footer">
+        <div class="card-badges">
+          <span class="badge badge-html">HTML</span>
+        </div>
+        <span class="card-arrow">→</span>
+      </div>
+    </a>
+
+    <!-- GUIA ESTRATEGISTA -->
+    <a class="tool-card" href="guia-estrategista.html" style="--card-accent: #5c9ee0;">
+      <span class="card-icon">🎯</span>
+      <div class="card-tag">Estratégia · Tráfego</div>
+      <div class="card-title">Guia do Estrategista de Marketing</div>
+      <div class="card-desc">Diagnóstico, orçamento, objetivos, criativos, ROI, quando escalar e quando parar. Tudo que separa estrategista de operador.</div>
+      <div class="card-footer">
+        <div class="card-badges">
+          <span class="badge badge-html">HTML</span>
+        </div>
+        <span class="card-arrow">→</span>
+      </div>
+    </a>
+
+    <!-- MAPA MENTAL -->
+    <a class="tool-card card-external" href="https://mindmap-agencia-nqqx.vercel.app/" target="_blank" style="--card-accent: #9b5ce0;">
+      <span class="card-icon">🗺️</span>
+      <div class="card-tag">Gestão · Projetos</div>
+      <div class="card-title">Mapa Mental da Agência</div>
+      <div class="card-desc">Gestão visual de projetos, tarefas, equipe e prazos. Gantt, dashboard e visão por responsável. Dados salvos no Google Sheets.</div>
+      <div class="card-footer">
+        <div class="card-badges">
+          <span class="badge badge-sheets">☁ Google Sheets</span>
+          <span class="badge badge-react">React</span>
+        </div>
+        <span class="card-arrow">↗</span>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="hub-footer">
+    <div class="footer-text">
+      <span class="footer-dot"></span>
+      Sistema ativo · Ferramentas atualizadas automaticamente
+    </div>
+    <div class="footer-text" style="text-align: right;">
+      Hub de Ferramentas · Agência<br>
+      <span style="color: #333;">Acesso privado</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

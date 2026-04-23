@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual Operacional — Agência de Tráfego</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f2eb;
+  --paper: #faf8f3;
+  --ink: #1a1a14;
+  --ink2: #3d3d30;
+  --muted: #8a8a70;
+  --rule: #d8d4c8;
+  --accent: #c8401a;
+  --accent2: #2a6e3f;
+  --accent3: #1a3a6e;
+  --yellow: #e8c84a;
+  --check-bg: #eef7f1;
+  --check-border: #b8dfc8;
+  --mono: 'IBM Plex Mono', monospace;
+  --serif: 'Fraunces', Georgia, serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--serif);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── STICKY PROGRESS BAR ── */
+#global-progress-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: var(--ink);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+
+.gp-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #aaa;
+  white-space: nowrap;
+  letter-spacing: 1px;
+}
+
+.gp-track {
+  flex: 1;
+  height: 6px;
+  background: #2a2a20;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.gp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent2), var(--yellow));
+  border-radius: 3px;
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  width: 0%;
+}
+
+.gp-pct {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--yellow);
+  min-width: 38px;
+  text-align: right;
+}
+
+/* ── LAYOUT ── */
+.wrapper {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 80px 32px 120px;
+}
+
+/* ── COVER ── */
+.cover {
+  text-align: center;
+  padding: 60px 0 72px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 64px;
+}
+
+.cover-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.cover h1 {
+  font-family: var(--serif);
+  font-size: clamp(34px, 6vw, 58px);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.05;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.cover h1 span {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.cover-sub {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 300;
+  color: var(--ink2);
+  max-width: 420px;
+  margin: 0 auto 32px;
+  line-height: 1.7;
+}
+
+.cover-stats {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+.stat {
+  text-align: center;
+}
+
+.stat-num {
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--accent);
+  display: block;
+}
+
+.stat-lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* ── GLOBAL PROGRESS SUMMARY ── */
+.progress-summary {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 4px;
+  padding: 24px 28px;
+  margin-bottom: 64px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.ps-text {}
+.ps-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #aaa;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.ps-count {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--yellow);
+}
+.ps-total { color: #666; font-size: 16px; }
+
+.ps-bar-wrap { flex: 1; min-width: 200px; }
+.ps-bar-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: #777;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+.ps-track {
+  height: 8px;
+  background: #2a2a20;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.ps-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent2), var(--yellow));
+  border-radius: 4px;
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  width: 0%;
+}
+
+.reset-btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: none;
+  border: 1px solid #444;
+  color: #888;
+  padding: 7px 14px;
+  border-radius: 3px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── PHASE ── */
+.phase {
+  margin-bottom: 72px;
+}
+
+.phase-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.phase-number {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 4px 10px;
+  border-radius: 2px;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.phase-meta {}
+
+.phase-title {
+  font-family: var(--serif);
+  font-size: clamp(22px, 3.5vw, 30px);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+
+.phase-desc {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* Phase progress */
+.phase-progress {
+  margin-bottom: 24px;
+}
+
+.phase-prog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 7px;
+}
+
+.phase-prog-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.phase-prog-count {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.phase-prog-track {
+  height: 4px;
+  background: var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.phase-prog-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  width: 0%;
+}
+
+.color-1 .phase-prog-fill { background: var(--accent3); }
+.color-2 .phase-prog-fill { background: var(--accent); }
+.color-3 .phase-prog-fill { background: #7a3a9a; }
+.color-4 .phase-prog-fill { background: var(--accent2); }
+.color-5 .phase-prog-fill { background: var(--accent3); }
+.color-6 .phase-prog-fill { background: var(--accent); }
+.color-7 .phase-prog-fill { background: var(--accent2); }
+
+/* ── STEP ── */
+.step {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.step.done {
+  border-color: var(--check-border);
+  background: var(--check-bg);
+}
+
+.step-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.step-checkbox {
+  flex-shrink: 0;
+  width: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 0;
+  border-right: 1px solid var(--rule);
+  transition: background 0.2s;
+}
+
+.step.done .step-checkbox {
+  background: var(--accent2);
+  border-color: var(--accent2);
+}
+
+.cb-circle {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--rule);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  background: white;
+}
+
+.step.done .cb-circle {
+  border-color: white;
+  background: white;
+}
+
+.cb-check {
+  display: none;
+  color: var(--accent2);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.step.done .cb-check { display: block; }
+.step.done .cb-circle { background: white; }
+
+.step-content {
+  flex: 1;
+  padding: 16px 18px 16px 20px;
+}
+
+.step-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+
+.step-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.step-title {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.step.done .step-title {
+  color: var(--accent2);
+}
+
+.step-summary {
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--muted);
+  margin-top: 2px;
+  font-style: italic;
+}
+
+.step-toggle {
+  flex-shrink: 0;
+  padding: 18px 16px;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+
+/* STEP DETAIL PANEL */
+.step-detail {
+  display: none;
+  border-top: 1px solid var(--rule);
+  padding: 20px 20px 20px 52px;
+  background: #f9f7f2;
+}
+
+.step.done .step-detail { background: #f0f8f4; }
+
+.step-detail.open { display: block; }
+
+.detail-section {
+  margin-bottom: 16px;
+}
+
+.detail-section:last-child { margin-bottom: 0; }
+
+.detail-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+.detail-list {
+  list-style: none;
+}
+
+.detail-list li {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--ink2);
+  padding: 5px 0 5px 18px;
+  position: relative;
+  line-height: 1.5;
+  border-bottom: 1px dotted var(--rule);
+}
+
+.detail-list li:last-child { border-bottom: none; }
+
+.detail-list li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-size: 10px;
+  top: 7px;
+}
+
+.detail-note {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  background: rgba(200,64,26,0.06);
+  border-left: 3px solid var(--accent);
+  padding: 8px 12px;
+  border-radius: 0 3px 3px 0;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.detail-tool {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent3);
+  background: rgba(26,58,110,0.06);
+  border-left: 3px solid var(--accent3);
+  padding: 8px 12px;
+  border-radius: 0 3px 3px 0;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+/* ── SEPARATOR ── */
+.chapter-sep {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 56px 0 56px;
+  color: var(--rule);
+}
+.chapter-sep::before, .chapter-sep::after {
+  content: ''; flex: 1; height: 1px; background: var(--rule);
+}
+.chapter-sep span {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── PRINT-FRIENDLY ── */
+@media print {
+  #global-progress-bar { display: none; }
+  body { background: white; }
+  .step-detail { display: block !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- STICKY GLOBAL PROGRESS -->
+<div id="global-progress-bar">
+  <span class="gp-label">PROGRESSO GERAL</span>
+  <div class="gp-track"><div class="gp-fill" id="gp-fill"></div></div>
+  <span class="gp-pct" id="gp-pct">0%</span>
+</div>
+
+<div class="wrapper">
+
+  <!-- COVER -->
+  <div class="cover">
+    <p class="cover-tag">Documento interno · v1.0</p>
+    <h1>Manual Operacional<br><span>Agência de Tráfego</span></h1>
+    <p class="cover-sub">Todos os processos, passo a passo, do primeiro contato ao relatório mensal. Marque cada etapa conforme conclui.</p>
+    <div class="cover-stats">
+      <div class="stat"><span class="stat-num">7</span><span class="stat-lbl">Fases</span></div>
+      <div class="stat"><span class="stat-num">42</span><span class="stat-lbl">Processos</span></div>
+      <div class="stat"><span class="stat-num">∞</span><span class="stat-lbl">Clientes</span></div>
+    </div>
+  </div>
+
+  <!-- PROGRESS SUMMARY -->
+  <div class="progress-summary">
+    <div class="ps-text">
+      <div class="ps-title">Concluídos</div>
+      <div class="ps-count"><span id="done-count">0</span><span class="ps-total"> / 42 passos</span></div>
+    </div>
+    <div class="ps-bar-wrap">
+      <div class="ps-bar-label">
+        <span>PROGRESSO DO MANUAL</span>
+        <span id="pct-label">0%</span>
+      </div>
+      <div class="ps-track"><div class="ps-fill" id="ps-fill"></div></div>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">↺ RESETAR</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- FASE 1: COMERCIAL -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="phase color-1" id="phase-1">
+    <div class="phase-header">
+      <span class="phase-number">FASE 01</span>
+      <div class="phase-meta">
+        <div class="phase-title">Comercial & Prospecção</div>
+        <div class="phase-desc">Atrair, qualificar e fechar novos clientes com processo estruturado.</div>
+      </div>
+    </div>
+    <div class="phase-progress">
+      <div class="phase-prog-header">
+        <span class="phase-prog-label">Progresso da fase</span>
+        <span class="phase-prog-count" id="p1-count">0/7</span>
+      </div>
+      <div class="phase-prog-track"><div class="phase-prog-fill" id="p1-fill"></div></div>
+    </div>
+
+    <!-- Step 1.1 -->
+    <div class="step" id="s1" onclick="toggleStep('s1')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">1.1</span><span class="step-title">Definir posicionamento e nicho da agência</span></div>
+          <div class="step-summary">Antes de prospectar, saber exatamente para quem você trabalha.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">O que fazer</div>
+          <ul class="detail-list">
+            <li>Escolher 1 ou 2 segmentos prioritários (ex: clínicas, e-commerce de moda, restaurantes, infoprodutos)</li>
+            <li>Definir o ticket médio mínimo que você aceita por cliente</li>
+            <li>Escrever em 1 frase: "Ajudo [nicho] a conquistar [resultado] através de [serviço]"</li>
+            <li>Pesquisar os principais problemas e objeções desse nicho em fóruns e grupos</li>
+          </ul>
+        </div>
+        <div class="detail-note">⚠ Evite atender qualquer segmento no início. Quem fala com todos não convence ninguém.</div>
+      </div>
+    </div>
+
+    <!-- Step 1.2 -->
+    <div class="step" id="s2" onclick="toggleStep('s2')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">1.2</span><span class="step-title">Construir presença e autoridade no Instagram</span></div>
+          <div class="step-summary">Conteúdo que atrai leads inbound passivamente.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">O que fazer</div>
+          <ul class="detail-list">
+            <li>Postar 3–5x por semana: carrosséis educativos, reels de bastidores, prints de resultados (com autorização)</li>
+            <li>Bio clara: quem você atende, qual o resultado, CTA direto (link para WhatsApp ou formulário)</li>
+            <li>Stories diários: processo de trabalho, dúvidas do nicho, bastidores de campanhas</li>
+            <li>Responder todos os comentários e DMs em até 2 horas</li>
+            <li>Criar destaque "Resultados", "Sobre" e "Serviços" no perfil</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Ferramenta sugerida: Metricool ou Later para agendamento de posts</div>
+      </div>
+    </div>
+
+    <!-- Step 1.3 -->
+    <div class="step" id="s3" onclick="toggleStep('s3')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">1.3</span><span class="step-title">Prospecção ativa (outbound)</span></div>
+          <div class="step-summary">Ir atrás do cliente antes que ele venha até você.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Canais e scripts</div>
+          <ul class="detail-list">
+            <li><strong>DM no Instagram:</strong> Encontre perfis do nicho com baixo engajamento. Mensagem: "Vi que você [observação específica]. Gestores de tráfego que atendo nesse segmento conseguem [resultado]. Posso te mostrar como funciona?"</li>
+            <li><strong>WhatsApp frio:</strong> Buscar número no site ou Google Maps. Script curto e personalizado, nunca copiar/colar genérico</li>
+            <li><strong>Google Maps:</strong> Buscar negócios locais do nicho, anotar os que têm site ou Instagram mas não anunciam</li>
+            <li><strong>Indicações:</strong> Após cada cliente satisfeito, pedir 2 indicações explicitamente</li>
+            <li>Meta: 10–15 prospecções por dia nos primeiros 3 meses</li>
+          </ul>
+        </div>
+        <div class="detail-note">⚠ Personalize cada abordagem. Mencione algo específico do negócio deles para não parecer spam.</div>
+      </div>
+    </div>
+
+    <!-- Step 1.4 -->
+    <div class="step" id="s4" onclick="toggleStep('s4')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">1.4</span><span class="step-title">Reunião de diagnóstico (call de vendas)</span></div>
+          <div class="step-summary">Entender o negócio antes de apresentar qualquer solução.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Roteiro da reunião</div>
+          <ul class="detail-list">
+            <li><strong>5 min — Aquecimento:</strong> Perguntas sobre o negócio, quanto tempo existe, como estão as vendas</li>
+            <li><strong>10 min — Diagnóstico:</strong> "Você já anunciou antes? O que aconteceu? Qual o maior problema hoje?"</li>
+            <li><strong>10 min — Educação:</strong> Explicar brevemente como o tráfego pago funciona para o negócio DELE</li>
+            <li><strong>10 min — Proposta:</strong> Apresentar o que você vai fazer, com exemplos similares</li>
+            <li><strong>5 min — Objeções:</strong> "O que te impediria de começar agora?"</li>
+            <li>Ao final, definir próximo passo claro (envio de proposta ou fechamento na hora)</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Use Google Meet ou Zoom. Grave a reunião (com autorização) para revisitar depois.</div>
+      </div>
+    </div>
+
+    <!-- Step 1.5 -->
+    <div class="step" id="s5" onclick="toggleStep('s5')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">1.5</span><span class="step-title">Criar e enviar proposta comercial</span></div>
+          <div class="step-summary">Documento claro que detalha escopo, investimento e entregáveis.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">O que incluir na proposta</div>
+          <ul class="detail-list">
+            <li><strong>Diagnóstico:</strong> O que você observou no negócio deles (mostra que você prestou atenção)</li>
+            <li><strong>Solução proposta:</strong> Plataformas (Meta Ads, Google Ads), estrutura das campanhas</li>
+            <li><strong>Entregáveis:</strong> O que você vai fazer (gestão, relatório mensal, reunião de resultados)</li>
+            <li><strong>O que NÃO inclui:</strong> Investimento em ads, criativos, desenvolvimento de site (se for o caso)</li>
+            <li><strong>Investimento:</strong> Fee de gestão + prazo do contrato + forma de pagamento</li>
+            <li><strong>Validade:</strong> Coloque "proposta válida por 5 dias úteis" para criar urgência</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Ferramenta: Canva para apresentação visual, ou Notion/Google Docs para proposta em texto</div>
+        <div class="detail-note">⚠ Envie em até 24h após a reunião. Depois de 48h o lead esfria drasticamente.</div>
+      </div>
+    </div>
+
+    <!-- Step 1.6 -->
+    <div class="step" id="s6" onclick="toggleStep('s6')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">1.6</span><span class="step-title">Follow-up estruturado</span></div>
+          <div class="step-summary">A maioria das vendas acontece no 3º ou 4º contato.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Sequência de follow-up</div>
+          <ul class="detail-list">
+            <li><strong>Dia 1 (após envio):</strong> "Conseguiu ver a proposta? Alguma dúvida?"</li>
+            <li><strong>Dia 3:</strong> Enviar case de resultado do mesmo nicho como contexto</li>
+            <li><strong>Dia 5:</strong> "A proposta vence amanhã, ainda posso reservar uma vaga para você esse mês"</li>
+            <li>Se não responder após 3 tentativas, arquivar e reativar em 30 dias</li>
+            <li>Manter planilha ou CRM com status de cada lead</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 CRM simples: Planilha Google com colunas: Nome, Contato, Data, Proposta, Status, Próximo Passo</div>
+      </div>
+    </div>
+
+    <!-- Step 1.7 -->
+    <div class="step" id="s7" onclick="toggleStep('s7')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">1.7</span><span class="step-title">Assinar contrato de prestação de serviços</span></div>
+          <div class="step-summary">Formalizar antes de iniciar qualquer trabalho.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Cláusulas essenciais</div>
+          <ul class="detail-list">
+            <li><strong>Escopo:</strong> O que está incluso e o que não está (evita scope creep)</li>
+            <li><strong>Investimento:</strong> Valor do fee, dia de vencimento, multa por atraso</li>
+            <li><strong>Prazo mínimo:</strong> Recomenda-se 3 meses (resultados de tráfego são progressivos)</li>
+            <li><strong>Cancelamento:</strong> Aviso prévio de 30 dias, sem multa após prazo mínimo</li>
+            <li><strong>Confidencialidade:</strong> Você não pode revelar dados do cliente sem autorização</li>
+            <li><strong>Resultados:</strong> Deixar claro que resultados dependem de múltiplos fatores além do tráfego</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Assinatura digital: D4Sign (gratuito até 5 docs/mês) ou DocuSign</div>
+        <div class="detail-note">⚠ Nunca comece a trabalhar sem contrato assinado. Protege você e o cliente.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chapter-sep"><span>fase 02</span></div>
+
+  <!-- FASE 2: ONBOARDING -->
+  <div class="phase color-2" id="phase-2">
+    <div class="phase-header">
+      <span class="phase-number">FASE 02</span>
+      <div class="phase-meta">
+        <div class="phase-title">Onboarding do Cliente</div>
+        <div class="phase-desc">Coletar tudo que você precisa para começar a trabalhar com qualidade.</div>
+      </div>
+    </div>
+    <div class="phase-progress">
+      <div class="phase-prog-header">
+        <span class="phase-prog-label">Progresso da fase</span>
+        <span class="phase-prog-count" id="p2-count">0/5</span>
+      </div>
+      <div class="phase-prog-track"><div class="phase-prog-fill" id="p2-fill"></div></div>
+    </div>
+
+    <div class="step" id="s8" onclick="toggleStep('s8')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">2.1</span><span class="step-title">Enviar e coletar briefing completo</span></div>
+          <div class="step-summary">O briefing é a fundação de tudo — sem ele, você atira no escuro.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Perguntas do briefing</div>
+          <ul class="detail-list">
+            <li><strong>Negócio:</strong> O que você vende? Qual o preço médio? Como funciona a venda (online, WhatsApp, loja física)?</li>
+            <li><strong>Produto/serviço:</strong> Qual o maior diferencial em relação aos concorrentes? O que faz um cliente escolher você?</li>
+            <li><strong>Público:</strong> Quem é o cliente ideal? Idade, gênero, localização, comportamento, dores principais</li>
+            <li><strong>Histórico:</strong> Já anunciou antes? Qual plataforma? Qual foi o resultado? O que deu errado?</li>
+            <li><strong>Metas:</strong> Quantos leads ou vendas por mês você quer atingir? Qual o custo máximo aceitável por resultado?</li>
+            <li><strong>Concorrentes:</strong> Cite 3 concorrentes diretos. O que eles fazem bem que você não faz?</li>
+            <li><strong>Tom de voz:</strong> A marca é mais formal ou descontraída? Tem manual de marca?</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Envie o briefing via Google Forms ou Typeform. Mais profissional do que perguntar por WhatsApp.</div>
+      </div>
+    </div>
+
+    <div class="step" id="s9" onclick="toggleStep('s9')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">2.2</span><span class="step-title">Solicitar e configurar acessos às plataformas</span></div>
+          <div class="step-summary">Nunca peça senhas. Sempre acesso de parceiro/agência.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Acessos necessários</div>
+          <ul class="detail-list">
+            <li><strong>Meta Ads:</strong> Cliente te adiciona como parceiro no Gerenciador de Negócios (BM). Acesso: Configurações → Parceiros → Adicionar parceiro → cole seu BM ID</li>
+            <li><strong>Google Ads:</strong> Cliente vai em Ferramentas → Acesso à conta → convidar seu e-mail como administrador</li>
+            <li><strong>Google Analytics 4:</strong> Acesso de editor para configurar eventos e conversões</li>
+            <li><strong>Instagram/Facebook (página):</strong> Acesso via BM, não por senha pessoal</li>
+            <li><strong>Site (se precisar instalar pixel):</strong> Acesso de administrador ao WordPress/Shopify/etc.</li>
+          </ul>
+        </div>
+        <div class="detail-note">⚠ Se o cliente não tem BM configurado, você precisará criar e explicar o passo a passo para ele.</div>
+      </div>
+    </div>
+
+    <div class="step" id="s10" onclick="toggleStep('s10')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">2.3</span><span class="step-title">Coletar ativos de marca e criativos existentes</span></div>
+          <div class="step-summary">Fotos, vídeos, logos e materiais que o cliente já tem.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Lista de ativos a coletar</div>
+          <ul class="detail-list">
+            <li>Logo em PNG com fundo transparente e versão escura/clara</li>
+            <li>Paleta de cores (códigos hex) e fontes da marca</li>
+            <li>Fotos do produto/serviço em alta resolução (mínimo 1080px)</li>
+            <li>Vídeos existentes (depoimentos, demonstrações, institucional)</li>
+            <li>Criativos de campanhas anteriores que tiveram bom desempenho</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Criar pasta compartilhada no Google Drive: /CLIENTE/Ativos/Fotos, /Vídeos, /Logos</div>
+      </div>
+    </div>
+
+    <div class="step" id="s11" onclick="toggleStep('s11')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">2.4</span><span class="step-title">Auditoria técnica do ambiente de anúncios</span></div>
+          <div class="step-summary">Verificar saúde da conta antes de subir qualquer campanha.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Checklist de auditoria</div>
+          <ul class="detail-list">
+            <li>☐ Conta de anúncios tem restrições ou bloqueios? (checar em "Qualidade da conta")</li>
+            <li>☐ Pixel está instalado e disparando corretamente? (usar Pixel Helper ou Event Manager)</li>
+            <li>☐ Conversões estão configuradas? (Compra, Lead, AddToCart, ViewContent)</li>
+            <li>☐ Histórico de campanhas: CPA médio, ROAS histórico, públicos que já funcionaram</li>
+            <li>☐ Catálogo de produtos configurado? (para e-commerce)</li>
+            <li>☐ Conta Google Ads vinculada ao Analytics 4?</li>
+            <li>☐ Site tem velocidade aceitável? (checar no PageSpeed Insights — meta: acima de 60 no mobile)</li>
+          </ul>
+        </div>
+        <div class="detail-note">⚠ Documente tudo que encontrar na auditoria. Se a conta tem problemas, avise o cliente antes de começar.</div>
+      </div>
+    </div>
+
+    <div class="step" id="s12" onclick="toggleStep('s12')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">2.5</span><span class="step-title">Organizar pasta e documentação do cliente</span></div>
+          <div class="step-summary">Estrutura que garante que qualquer pessoa da equipe encontre tudo.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Estrutura de pastas (Google Drive)</div>
+          <ul class="detail-list">
+            <li>📁 /CLIENTE_NOME/ → pasta raiz</li>
+            <li>📁 /Contrato/ → proposta, contrato assinado, NF</li>
+            <li>📁 /Briefing/ → formulário respondido, anotações de reuniões</li>
+            <li>📁 /Ativos/ → logos, fotos, vídeos, paleta de cores</li>
+            <li>📁 /Criativos/ → por mês: /2025-01/, /2025-02/</li>
+            <li>📁 /Relatórios/ → relatório mensal em PDF</li>
+            <li>📁 /Senhas/ → documento com acessos (usar 1Password ou Bitwarden)</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Alternativa: usar Notion com template de cliente. Mais visual e colaborativo.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chapter-sep"><span>fase 03</span></div>
+
+  <!-- FASE 3: ESTRATÉGIA -->
+  <div class="phase color-3" id="phase-3">
+    <div class="phase-header">
+      <span class="phase-number">FASE 03</span>
+      <div class="phase-meta">
+        <div class="phase-title">Planejamento Estratégico</div>
+        <div class="phase-desc">Definir como atacar antes de abrir o Ads Manager.</div>
+      </div>
+    </div>
+    <div class="phase-progress">
+      <div class="phase-prog-header">
+        <span class="phase-prog-label">Progresso da fase</span>
+        <span class="phase-prog-count" id="p3-count">0/5</span>
+      </div>
+      <div class="phase-prog-track"><div class="phase-prog-fill" id="p3-fill"></div></div>
+    </div>
+
+    <div class="step" id="s13" onclick="toggleStep('s13')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">3.1</span><span class="step-title">Definir objetivo e etapa do funil a atacar</span></div>
+          <div class="step-summary">Começa pelo fundo se tiver verba. Pelo topo se for branding.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Escolha da etapa do funil</div>
+          <ul class="detail-list">
+            <li><strong>Topo (TOFU):</strong> Objetivo = alcance, reconhecimento. Métrica = CPM, frequência, visualizações. Use quando a marca é nova ou desconhecida</li>
+            <li><strong>Meio (MOFU):</strong> Objetivo = engajamento, tráfego, cadastros. Métrica = CTR, CPC, CPL. Use quando tem audiência mas não converte</li>
+            <li><strong>Fundo (BOFU):</strong> Objetivo = conversão, vendas, WhatsApp. Métrica = CPA, ROAS. Use quando já tem pixel com dados ou verba suficiente (R$ 50+/dia)</li>
+            <li>Com orçamento limitado (menos de R$ 50/dia): focar direto no fundo, sem dispersar</li>
+          </ul>
+        </div>
+        <div class="detail-note">⚠ A maioria dos pequenos negócios deve começar no fundo do funil. Resultados mais rápidos e mensuráveis.</div>
+      </div>
+    </div>
+
+    <div class="step" id="s14" onclick="toggleStep('s14')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">3.2</span><span class="step-title">Mapear e segmentar públicos</span></div>
+          <div class="step-summary">Públicos frios, mornos e quentes — cada um tem abordagem diferente.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Tipos de público</div>
+          <ul class="detail-list">
+            <li><strong>Frio (Topo):</strong> Interesses relevantes ao produto, comportamentos de compra, dados demográficos precisos</li>
+            <li><strong>Lookalike:</strong> Semelhante a quem já comprou ou se cadastrou. Base mínima: 100 pessoas. Melhor: 1.000+</li>
+            <li><strong>Morno:</strong> Visitantes do site (últimos 30/60/90 dias), engajamento no Instagram, visualizações de vídeo</li>
+            <li><strong>Quente (Retargeting):</strong> Quem adicionou ao carrinho mas não comprou, quem visitou a página de produto 3x, lista de clientes</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Exclusões importantes</div>
+          <ul class="detail-list">
+            <li>Excluir quem já comprou dos públicos de conversão (evita desperdiçar verba)</li>
+            <li>Excluir público quente dos conjuntos de público frio</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s15" onclick="toggleStep('s15')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">3.3</span><span class="step-title">Definir estrutura e nomenclatura das campanhas</span></div>
+          <div class="step-summary">Organização que permite escalar sem perder o controle.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Modelo de nomenclatura</div>
+          <ul class="detail-list">
+            <li><strong>Campanha:</strong> CLI_OBJETIVO_MES (ex: JOAO_CONV_JAN25)</li>
+            <li><strong>Conjunto:</strong> CLI_PUBLICO_FAIXA_ETARIA (ex: JOAO_INTERESSE_25-45)</li>
+            <li><strong>Anúncio:</strong> CLI_FORMATO_ANGULO_VERSAO (ex: JOAO_IMG_DOR_V1)</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Estrutura recomendada por budget</div>
+          <ul class="detail-list">
+            <li><strong>Até R$ 1.000/mês:</strong> 1 campanha → 2 conjuntos (frio + retargeting) → 2–3 anúncios por conjunto</li>
+            <li><strong>R$ 1.000–5.000/mês:</strong> 2 campanhas (fundo + meio) → 3–4 conjuntos → 3–4 anúncios</li>
+            <li><strong>Acima de R$ 5.000/mês:</strong> Funil completo → campanhas por etapa → múltiplos conjuntos por temperatura</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s16" onclick="toggleStep('s16')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">3.4</span><span class="step-title">Planejar criativos por ângulo de abordagem</span></div>
+          <div class="step-summary">Cada criativo deve ter uma hipótese clara a testar.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Ângulos de criativo</div>
+          <ul class="detail-list">
+            <li><strong>Dor:</strong> "Você está perdendo clientes porque..." → funciona bem no fundo do funil</li>
+            <li><strong>Benefício:</strong> "Com X, você vai conseguir Y em Z dias" → funciona bem no meio</li>
+            <li><strong>Prova social:</strong> Depoimento real em vídeo ou print → altíssima conversão</li>
+            <li><strong>Oferta direta:</strong> "50% OFF hoje" / "Frete grátis até sexta" → retargeting</li>
+            <li><strong>Autoridade:</strong> Estatísticas, prêmios, anos no mercado → público frio desconfiado</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Formatos prioritários em 2025</div>
+          <ul class="detail-list">
+            <li>Vídeo vertical 9:16 (Reels/Stories) — maior alcance e menor CPM</li>
+            <li>Imagem estática 1:1 — simples de produzir, ainda funciona bem</li>
+            <li>Carrossel — ótimo para e-commerce e explicar processo</li>
+            <li>UGC (User Generated Content) — vídeo de pessoa real falando do produto</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s17" onclick="toggleStep('s17')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">3.5</span><span class="step-title">Definir metas e KPIs por campanha</span></div>
+          <div class="step-summary">Sem meta definida, qualquer resultado parece bom ou ruim sem critério.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Métricas-chave por objetivo</div>
+          <ul class="detail-list">
+            <li><strong>Geração de leads:</strong> CPL (custo por lead) — benchmark varia por nicho; saúde: R$ 5–30, imóveis: R$ 30–100</li>
+            <li><strong>Vendas e-commerce:</strong> ROAS (retorno sobre investimento em ads) — mínimo viável: 3x</li>
+            <li><strong>WhatsApp:</strong> Custo por mensagem iniciada — benchmark: R$ 3–15 dependendo do nicho</li>
+            <li><strong>Awareness:</strong> CPM (custo por mil impressões) e frequência</li>
+            <li>Documentar meta acordada com cliente antes de lançar</li>
+          </ul>
+        </div>
+        <div class="detail-note">⚠ Alinhe as metas com o cliente na reunião de onboarding. Expectativas desalinhadas geram cancelamentos.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chapter-sep"><span>fase 04</span></div>
+
+  <!-- FASE 4: CONFIGURAÇÃO TÉCNICA -->
+  <div class="phase color-4" id="phase-4">
+    <div class="phase-header">
+      <span class="phase-number">FASE 04</span>
+      <div class="phase-meta">
+        <div class="phase-title">Configuração Técnica</div>
+        <div class="phase-desc">A base invisível que determina a qualidade de todos os dados futuros.</div>
+      </div>
+    </div>
+    <div class="phase-progress">
+      <div class="phase-prog-header">
+        <span class="phase-prog-label">Progresso da fase</span>
+        <span class="phase-prog-count" id="p4-count">0/6</span>
+      </div>
+      <div class="phase-prog-track"><div class="phase-prog-fill" id="p4-fill"></div></div>
+    </div>
+
+    <div class="step" id="s18" onclick="toggleStep('s18')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">4.1</span><span class="step-title">Instalar e verificar Pixel do Meta</span></div>
+          <div class="step-summary">O pixel é o olho do Meta dentro do site do cliente.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Passo a passo</div>
+          <ul class="detail-list">
+            <li>Acessar: Gerenciador de Eventos → Fontes de Dados → Adicionar → Pixel da Web</li>
+            <li>Instalar via GTM (Google Tag Manager) — método recomendado para facilitar manutenção</li>
+            <li>Ou instalar direto no header do site (WordPress: plugin PixelYourSite)</li>
+            <li>Instalar extensão "Meta Pixel Helper" no Chrome para verificar disparo</li>
+            <li>Checar se os eventos padrão estão disparando: PageView (toda página), ViewContent (produto), AddToCart, InitiateCheckout, Purchase, Lead</li>
+          </ul>
+        </div>
+        <div class="detail-note">⚠ Cada evento deve disparar apenas uma vez por ação. Eventos duplicados distorcem os dados.</div>
+      </div>
+    </div>
+
+    <div class="step" id="s19" onclick="toggleStep('s19')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">4.2</span><span class="step-title">Configurar API de Conversões do Meta (CAPI)</span></div>
+          <div class="step-summary">Rastreia conversões mesmo quando o pixel é bloqueado por ad blockers ou iOS.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Passo a passo</div>
+          <ul class="detail-list">
+            <li>Acessar Gerenciador de Eventos → Configurações → API de Conversões</li>
+            <li>Para Shopify: instalar o app "Facebook & Instagram" oficial — configura CAPI automaticamente</li>
+            <li>Para WordPress/WooCommerce: usar plugin "Facebook for WooCommerce" ou "Pixel Your Site Pro"</li>
+            <li>Para sites customizados: integração via servidor (requer desenvolvedor)</li>
+            <li>Verificar "Pontuação de correspondência de evento" no Gerenciador de Eventos — meta: acima de 6.0</li>
+            <li>Ativar "Correspondência avançada automática" para melhorar atribuição</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Sem CAPI, você pode estar perdendo até 40% das conversões reais pós-iOS 14.</div>
+      </div>
+    </div>
+
+    <div class="step" id="s20" onclick="toggleStep('s20')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">4.3</span><span class="step-title">Instalar Google Tag Manager e GA4</span></div>
+          <div class="step-summary">Centraliza todos os tags e permite rastrear sem mexer no código toda vez.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Passo a passo</div>
+          <ul class="detail-list">
+            <li>Criar conta no GTM (tagmanager.google.com) → criar contêiner → copiar o snippet</li>
+            <li>Inserir snippet GTM no header e body do site (ou via plugin no WordPress)</li>
+            <li>No GTM, criar tag de GA4 → tipo "Configuração do GA4" → colar o Measurement ID</li>
+            <li>Criar gatilho: "All Pages" para a tag de GA4</li>
+            <li>Publicar o contêiner e verificar no DebugView do GA4</li>
+            <li>Configurar eventos de conversão no GA4: Marcar eventos chave como conversões</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Use a extensão "Tag Assistant" do Google para verificar se GTM está disparando corretamente.</div>
+      </div>
+    </div>
+
+    <div class="step" id="s21" onclick="toggleStep('s21')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">4.4</span><span class="step-title">Vincular Google Ads ao GA4 e importar conversões</span></div>
+          <div class="step-summary">Sem isso, o Google Ads não sabe quem converteu.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Passo a passo</div>
+          <ul class="detail-list">
+            <li>No Google Ads: Ferramentas → Conversões → Importar do Google Analytics 4</li>
+            <li>Selecionar as conversões criadas no GA4 (compra, lead, formulário)</li>
+            <li>Definir janela de conversão (padrão: 30 dias para cliques, 1 dia para visualizações)</li>
+            <li>Marcar conversões primárias (para otimização) vs. secundárias (para observação)</li>
+            <li>Aguardar 48h para dados aparecerem nas campanhas</li>
+          </ul>
+        </div>
+        <div class="detail-note">⚠ Usar somente conversões importadas do GA4 ou da tag direta do Google Ads. Nunca os dois ao mesmo tempo — gera dados duplicados.</div>
+      </div>
+    </div>
+
+    <div class="step" id="s22" onclick="toggleStep('s22')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">4.5</span><span class="step-title">Criar padrão de UTMs para todos os anúncios</span></div>
+          <div class="step-summary">Rastrear a origem exata de cada clique e conversão.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Estrutura de UTM</div>
+          <ul class="detail-list">
+            <li>utm_source = meta / google / tiktok</li>
+            <li>utm_medium = cpc / pago / social</li>
+            <li>utm_campaign = nome da campanha (ex: prospeccao-jan25)</li>
+            <li>utm_content = identificação do criativo (ex: video-depoimento-v1)</li>
+            <li>Exemplo completo: site.com.br/produto?utm_source=meta&utm_medium=cpc&utm_campaign=conversao-jan25&utm_content=img-dor-v2</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Use o UTM Builder do Google: ga-dev-tools.google.com/campaign-url-builder</div>
+      </div>
+    </div>
+
+    <div class="step" id="s23" onclick="toggleStep('s23')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">4.6</span><span class="step-title">Verificar e otimizar a landing page de destino</span></div>
+          <div class="step-summary">De nada adianta um bom anúncio se a página de destino afasta o usuário.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Checklist da landing page</div>
+          <ul class="detail-list">
+            <li>☐ Velocidade: acima de 60 no PageSpeed Mobile (testar em pagespeed.web.dev)</li>
+            <li>☐ Message match: a promessa do anúncio se repete na headline da página</li>
+            <li>☐ CTA visível sem precisar rolar (above the fold)</li>
+            <li>☐ Formulário simples: pedir só nome + telefone (menos campos = mais conversão)</li>
+            <li>☐ Prova social visível: depoimentos, avaliações, quantidade de clientes</li>
+            <li>☐ Botão de WhatsApp flutuante (para negócios que fecham por WhatsApp)</li>
+            <li>☐ Página responsiva e funcional no mobile</li>
+          </ul>
+        </div>
+        <div class="detail-note">⚠ Se a landing page é responsabilidade do cliente, documente os problemas encontrados e envie relatório de melhorias recomendadas.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chapter-sep"><span>fase 05</span></div>
+
+  <!-- FASE 5: LANÇAMENTO -->
+  <div class="phase color-5" id="phase-5">
+    <div class="phase-header">
+      <span class="phase-number">FASE 05</span>
+      <div class="phase-meta">
+        <div class="phase-title">Lançamento das Campanhas</div>
+        <div class="phase-desc">Subir com atenção, não com pressa. Um erro aqui queima verba real.</div>
+      </div>
+    </div>
+    <div class="phase-progress">
+      <div class="phase-prog-header">
+        <span class="phase-prog-label">Progresso da fase</span>
+        <span class="phase-prog-count" id="p5-count">0/5</span>
+      </div>
+      <div class="phase-prog-track"><div class="phase-prog-fill" id="p5-fill"></div></div>
+    </div>
+
+    <div class="step" id="s24" onclick="toggleStep('s24')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">5.1</span><span class="step-title">Receber, revisar e aprovar criativos</span></div>
+          <div class="step-summary">Checar antes de subir — uma imagem com texto excessivo reprova o anúncio.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Checklist de criativo</div>
+          <ul class="detail-list">
+            <li>☐ Dimensões corretas: Feed 1:1 (1080x1080), Stories/Reels 9:16 (1080x1920)</li>
+            <li>☐ Texto na imagem: menos de 20% da área (Meta pode restringir alcance)</li>
+            <li>☐ Headline: máximo 40 caracteres para não cortar no mobile</li>
+            <li>☐ Copy principal: sem termos proibidos ("cure", "garanta", "milagre", promessas absolutas)</li>
+            <li>☐ CTA claro no criativo: "Saiba mais", "Comprar agora", "Falar no WhatsApp"</li>
+            <li>☐ Sem logos de concorrentes ou marcas de terceiros sem permissão</li>
+            <li>☐ Vídeos: primeiros 3 segundos precisam prender atenção (sem intro longa)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s25" onclick="toggleStep('s25')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">5.2</span><span class="step-title">Configurar campanhas no Ads Manager</span></div>
+          <div class="step-summary">Montar a estrutura completa seguindo o planejamento definido na Fase 3.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Sequência de configuração (Meta Ads)</div>
+          <ul class="detail-list">
+            <li>1. Criar campanha → selecionar objetivo correto → definir orçamento da campanha ou do conjunto</li>
+            <li>2. Conjunto de anúncios → público, localização, idade, gênero, placements</li>
+            <li>3. Placements: começar com "Advantage+ Placements" (automático) ou manual para controle</li>
+            <li>4. Orçamento diário do conjunto → seguir planejamento (mínimo R$ 20/dia por conjunto para aprender)</li>
+            <li>5. Anúncios → inserir criativo, copy, headline, CTA e URL com UTM</li>
+            <li>6. Verificar preview em todos os placements antes de publicar</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Atalho: criar um modelo de campanha no Meta para reutilizar a estrutura em novos clientes.</div>
+      </div>
+    </div>
+
+    <div class="step" id="s26" onclick="toggleStep('s26')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">5.3</span><span class="step-title">Executar checklist pré-publicação</span></div>
+          <div class="step-summary">Os últimos 5 minutos que evitam jogar dinheiro fora.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Checklist obrigatório</div>
+          <ul class="detail-list">
+            <li>☐ Pixel correto selecionado na campanha</li>
+            <li>☐ Evento de conversão correto selecionado (Purchase? Lead? CompleteRegistration?)</li>
+            <li>☐ Orçamento conforme acordado com o cliente</li>
+            <li>☐ URL de destino com UTMs funcionando (testar o link manualmente)</li>
+            <li>☐ Todos os anúncios têm copy, headline e CTA preenchidos</li>
+            <li>☐ Nenhum conjunto está em modo de rascunho (verificar status "Ativo")</li>
+            <li>☐ Data de início correta (não deixar "imediato" se quiser agendar)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s27" onclick="toggleStep('s27')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">5.4</span><span class="step-title">Verificar primeiras 2 horas após publicação</span></div>
+          <div class="step-summary">Confirmar que tudo está rodando conforme o esperado.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">O que verificar</div>
+          <ul class="detail-list">
+            <li>Status dos anúncios: "Em revisão" é normal nas primeiras horas. "Reprovado" exige ação imediata</li>
+            <li>Se reprovado: ler o motivo, corrigir o anúncio (geralmente texto ou imagem) e solicitar nova revisão</li>
+            <li>Verificar no Gerenciador de Eventos se o pixel continua disparando normalmente</li>
+            <li>Confirmar que o investimento está sendo gasto (se não gastar nada em 6h, investigar)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s28" onclick="toggleStep('s28')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">5.5</span><span class="step-title">Comunicar o cliente sobre o lançamento</span></div>
+          <div class="step-summary">Alinhar expectativas desde o primeiro dia evita ansiedade e cobranças precipitadas.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Mensagem de lançamento</div>
+          <ul class="detail-list">
+            <li>Informar que as campanhas estão no ar e quais são os anúncios ativos</li>
+            <li>Explicar a fase de aprendizado: "O Meta precisa de 7–14 dias e ~50 conversões para otimizar. Resultados nas primeiras 72h são instáveis — não tomar decisões nesse período"</li>
+            <li>Definir quando será o primeiro check-in: "Te mando um update em 7 dias com os primeiros dados"</li>
+            <li>Pedir que o cliente avise caso perceba qualquer aumento no fluxo de contatos ou vendas</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chapter-sep"><span>fase 06</span></div>
+
+  <!-- FASE 6: GESTÃO DIÁRIA -->
+  <div class="phase color-6" id="phase-6">
+    <div class="phase-header">
+      <span class="phase-number">FASE 06</span>
+      <div class="phase-meta">
+        <div class="phase-title">Gestão Diária & Otimização</div>
+        <div class="phase-desc">O trabalho recorrente que justifica o fee. Rotina que separa gestor de tráfego de agência.</div>
+      </div>
+    </div>
+    <div class="phase-progress">
+      <div class="phase-prog-header">
+        <span class="phase-prog-label">Progresso da fase</span>
+        <span class="phase-prog-count" id="p6-count">0/8</span>
+      </div>
+      <div class="phase-prog-track"><div class="phase-prog-fill" id="p6-fill"></div></div>
+    </div>
+
+    <div class="step" id="s29" onclick="toggleStep('s29')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">6.1</span><span class="step-title">Rotina de monitoramento diário (15–20 min/cliente)</span></div>
+          <div class="step-summary">O que checar todo dia, sem exceção.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Sequência diária</div>
+          <ul class="detail-list">
+            <li>1. Verificar se as campanhas estão ativas e gastando (sem erro de cartão ou limite atingido)</li>
+            <li>2. Checar custo por resultado vs. meta estabelecida</li>
+            <li>3. Observar CTR: abaixo de 1% em imagem ou 3% em vídeo = criativo fraco</li>
+            <li>4. Verificar frequência: acima de 3.0 = público saturando</li>
+            <li>5. Checar CPM: aumento brusco pode indicar mudança no leilão ou sazonalidade</li>
+            <li>6. Anotar qualquer anomalia para investigar ou otimizar</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Crie uma visão personalizada no Ads Manager com as colunas que você mais usa. Salve como preset.</div>
+      </div>
+    </div>
+
+    <div class="step" id="s30" onclick="toggleStep('s30')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">6.2</span><span class="step-title">Regras de otimização (o que fazer e quando)</span></div>
+          <div class="step-summary">Protocolo claro para não tomar decisões por impulso.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Quando pausar</div>
+          <ul class="detail-list">
+            <li>Anúncio com CTR abaixo de 1% após 3 dias e 1.000+ impressões</li>
+            <li>Conjunto com CPA acima de 2x a meta após sair da fase de aprendizado</li>
+            <li>Anúncio com frequência acima de 5 no mesmo público</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Quando escalar</div>
+          <ul class="detail-list">
+            <li>CPA consistentemente abaixo da meta por 3+ dias → aumentar orçamento 20–30% (nunca dobrar)</li>
+            <li>Aguardar 48–72h antes de novo aumento para não reiniciar a fase de aprendizado</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Quando não mexer</div>
+          <ul class="detail-list">
+            <li>Nos primeiros 7 dias ou antes de atingir 50 conversões (fase de aprendizado)</li>
+            <li>Se o resultado do dia está ruim mas a semana está boa (oscilação normal)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s31" onclick="toggleStep('s31')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">6.3</span><span class="step-title">Realizar testes A/B estruturados</span></div>
+          <div class="step-summary">Testar uma variável por vez, com critério e documentação.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Protocolo de teste A/B</div>
+          <ul class="detail-list">
+            <li>Escolher UMA variável: criativo, headline, público ou oferta</li>
+            <li>Criar versão B idêntica à A, mudando só a variável escolhida</li>
+            <li>Rodar as duas versões com mesmo orçamento e mesmo público por 7 dias</li>
+            <li>Declarar vencedor com base em: CPA, CTR e volume de conversões (não só um deles)</li>
+            <li>Documentar o aprendizado: "Criativo de vídeo com depoimento teve CPA 35% menor que imagem estática"</li>
+            <li>Aplicar aprendizado na próxima iteração</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s32" onclick="toggleStep('s32')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">6.4</span><span class="step-title">Gerenciar pipeline de criativos</span></div>
+          <div class="step-summary">Criativo esgotado é a causa número 1 de queda de resultado.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Processo</div>
+          <ul class="detail-list">
+            <li>Manter sempre 2–3 criativos prontos para subir imediatamente quando necessário</li>
+            <li>Solicitar novo criativo quando frequência ultrapassar 3.0 ou CTR cair >30% em relação à semana anterior</li>
+            <li>Briefar designer ou cliente com: ângulo do anúncio, formato, referência de criativo que funcionou, prazo de entrega</li>
+            <li>Criar banco de criativos: catalogar todos os anúncios subidos com data, resultado e motivo de pausa</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Usar Notion ou Google Sheets para banco de criativos: Nome | Ângulo | CTR | CPA | Status | Data de pausa</tool></div>
+      </div>
+    </div>
+
+    <div class="step" id="s33" onclick="toggleStep('s33')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">6.5</span><span class="step-title">Check-in semanal com o cliente</span></div>
+          <div class="step-summary">Comunicação proativa que elimina a ansiedade do cliente.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Formato do check-in semanal</div>
+          <ul class="detail-list">
+            <li>Todo dia fixo da semana (ex: toda sexta às 17h) envie um resumo por WhatsApp</li>
+            <li>Incluir: investimento da semana, resultado principal (leads/vendas), destaque positivo, o que será ajustado</li>
+            <li>Exemplo de mensagem: "Essa semana investimos R$ 380, geramos 27 leads a R$ 14 cada. O vídeo de depoimento performou 2x melhor. Na semana que vem vou duplicar o orçamento nesse anúncio."</li>
+            <li>Nunca deixar o cliente 7 dias sem nenhuma comunicação</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s34" onclick="toggleStep('s34')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">6.6</span><span class="step-title">Renovar e expandir públicos quando necessário</span></div>
+          <div class="step-summary">Público saturado = CPM sobe, resultado cai. Agir antes que isso aconteça.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Sinais de saturação e ações</div>
+          <ul class="detail-list">
+            <li><strong>Sinal:</strong> Frequência acima de 3.5 em público frio → testar novo conjunto de interesses</li>
+            <li><strong>Sinal:</strong> CPM subindo mais de 30% sem motivo sazonal → expandir faixa etária ou geográfica</li>
+            <li><strong>Sinal:</strong> Lookalike esgotando → criar novo lookalike com base atualizada de compradores</li>
+            <li>Ação: criar novo conjunto em paralelo antes de pausar o saturado</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s35" onclick="toggleStep('s35')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">6.7</span><span class="step-title">Registrar todas as otimizações realizadas</span></div>
+          <div class="step-summary">Log de mudanças que protege você de perder contexto e explica variações ao cliente.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">O que registrar</div>
+          <ul class="detail-list">
+            <li>Data da alteração</li>
+            <li>O que foi mudado (ex: "Pausei conjunto de interesses X, orçamento migrado para Y")</li>
+            <li>Por que foi feito (ex: "CPM subiu 40% e CTR caiu para 0.7%")</li>
+            <li>Resultado após a mudança (preencher 3–5 dias depois)</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Use a aba "Histórico de alterações" do próprio Ads Manager ou planilha dedicada no Google Sheets.</div>
+      </div>
+    </div>
+
+    <div class="step" id="s36" onclick="toggleStep('s36')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">6.8</span><span class="step-title">Monitorar saúde da conta e limites de gasto</span></div>
+          <div class="step-summary">Problemas técnicos que param campanhas sem aviso prévio.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Verificações periódicas</div>
+          <ul class="detail-list">
+            <li>Checar saldo do cartão / método de pagamento da conta de anúncios (semanal)</li>
+            <li>Verificar "Qualidade da conta" no Meta — manter pontuação alta</li>
+            <li>Checar se há alguma política violada ou anúncio em revisão há mais de 24h</li>
+            <li>Verificar limite de gastos da conta → aumentar se necessário antes de atingir</li>
+            <li>Checar notificações do Meta/Google sobre mudanças de política</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chapter-sep"><span>fase 07</span></div>
+
+  <!-- FASE 7: RELATÓRIO -->
+  <div class="phase color-7" id="phase-7">
+    <div class="phase-header">
+      <span class="phase-number">FASE 07</span>
+      <div class="phase-meta">
+        <div class="phase-title">Relatório & Retenção</div>
+        <div class="phase-desc">Onde você justifica o contrato, retém o cliente e planta o próximo ciclo.</div>
+      </div>
+    </div>
+    <div class="phase-progress">
+      <div class="phase-prog-header">
+        <span class="phase-prog-label">Progresso da fase</span>
+        <span class="phase-prog-count" id="p7-count">0/6</span>
+      </div>
+      <div class="phase-prog-track"><div class="phase-prog-fill" id="p7-fill"></div></div>
+    </div>
+
+    <div class="step" id="s37" onclick="toggleStep('s37')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">7.1</span><span class="step-title">Coletar dados para o relatório mensal</span></div>
+          <div class="step-summary">Consolidar os números do mês em uma visão única.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Dados a coletar</div>
+          <ul class="detail-list">
+            <li>Investimento total do mês (Meta + Google separados)</li>
+            <li>Resultado principal: leads gerados, vendas realizadas, conversas iniciadas</li>
+            <li>CPA (custo por resultado) médio do mês</li>
+            <li>ROAS (se e-commerce)</li>
+            <li>CTR médio, CPM médio, alcance total</li>
+            <li>Top 3 anúncios do mês (por CPA ou CTR)</li>
+            <li>Comparativo com mês anterior (variação %)</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Exportar dados: Ads Manager → Relatórios → exportar CSV. Complementar com GA4.</tool></div>
+      </div>
+    </div>
+
+    <div class="step" id="s38" onclick="toggleStep('s38')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">7.2</span><span class="step-title">Montar relatório visual e claro</span></div>
+          <div class="step-summary">Relatório que o cliente entende — não só um print de métricas.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Estrutura do relatório</div>
+          <ul class="detail-list">
+            <li><strong>Capa:</strong> Nome do cliente, período, logo da agência</li>
+            <li><strong>Resumo executivo (1 página):</strong> O que foi feito, resultado principal, destaque do mês</li>
+            <li><strong>Números do mês:</strong> Tabela com investimento, resultado, CPA, ROAS e comparativo</li>
+            <li><strong>Melhores anúncios:</strong> Print dos top 3 com métricas ao lado</li>
+            <li><strong>Aprendizados:</strong> O que os testes revelaram</li>
+            <li><strong>Próximos passos:</strong> O que será feito no mês seguinte</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Ferramentas: Canva (apresentação visual), Looker Studio/Google Data Studio (dashboard automatizado), ou Google Slides</tool></div>
+      </div>
+    </div>
+
+    <div class="step" id="s39" onclick="toggleStep('s39')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">7.3</span><span class="step-title">Realizar reunião mensal de resultados</span></div>
+          <div class="step-summary">30 minutos que valem mais do que qualquer relatório enviado por PDF.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Roteiro da reunião</div>
+          <ul class="detail-list">
+            <li><strong>5 min:</strong> Contextualizar o mês (sazonalidade, eventos que impactaram)</li>
+            <li><strong>10 min:</strong> Apresentar números — sempre com narrativa, não só dados brutos</li>
+            <li><strong>5 min:</strong> Mostrar o que foi testado e o que os dados revelaram</li>
+            <li><strong>5 min:</strong> Próximos passos concretos para o mês seguinte</li>
+            <li><strong>5 min:</strong> Perguntar feedback: "O que você esperava que não aconteceu? O que surpreendeu positivamente?"</li>
+          </ul>
+        </div>
+        <div class="detail-note">⚠ Se o resultado foi ruim: seja honesto, explique o motivo, apresente o plano de correção. Transparência retém mais clientes do que falsa euforia.</div>
+      </div>
+    </div>
+
+    <div class="step" id="s40" onclick="toggleStep('s40')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">7.4</span><span class="step-title">Planejar o próximo ciclo</span></div>
+          <div class="step-summary">Usar os dados do mês para decisões mais inteligentes no próximo.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Planejamento do próximo mês</div>
+          <ul class="detail-list">
+            <li>Levantar datas comemorativas relevantes para o nicho no próximo mês</li>
+            <li>Definir 2–3 hipóteses a testar com base nos aprendizados do mês atual</li>
+            <li>Solicitar criativos necessários com pelo menos 15 dias de antecedência</li>
+            <li>Revisar orçamento: o cliente quer aumentar? Há verba disponível para escalar o que está funcionando?</li>
+            <li>Documentar o plano no Notion/Drive da conta</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s41" onclick="toggleStep('s41')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">7.5</span><span class="step-title">Emitir nota fiscal e controlar financeiro</span></div>
+          <div class="step-summary">O lado empresarial que sustenta a agência.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Rotina financeira mensal</div>
+          <ul class="detail-list">
+            <li>Emitir NF no dia 1 de cada mês (MEI: portal do empreendedor / empresa: contador)</li>
+            <li>Enviar boleto ou link de pagamento junto com a NF</li>
+            <li>Controlar: MRR (receita recorrente mensal), inadimplência, clientes em contrato</li>
+            <li>Separar investimento em ads do fee da agência (nunca misturar na conta pessoal)</li>
+            <li>Guardar 20–30% do faturamento para impostos</li>
+          </ul>
+        </div>
+        <div class="detail-tool">🛠 Ferramentas: Conta Azul ou Nibo para gestão financeira. Planilha simples funciona no início.</tool></div>
+      </div>
+    </div>
+
+    <div class="step" id="s42" onclick="toggleStep('s42')">
+      <div class="step-top">
+        <div class="step-checkbox"><div class="cb-circle"><span class="cb-check">✓</span></div></div>
+        <div class="step-content">
+          <div class="step-title-row"><span class="step-num">7.6</span><span class="step-title">Pedir indicação e colher depoimento</span></div>
+          <div class="step-summary">O melhor momento para pedir indicação é quando o cliente está feliz com o resultado.</div>
+        </div>
+        <div class="step-toggle">›</div>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Como fazer</div>
+          <ul class="detail-list">
+            <li>Após mês com resultado positivo: "Ficou feliz com os resultados? Você conhece algum negócio que poderia se beneficiar do mesmo serviço?"</li>
+            <li>Oferecer incentivo: desconto no próximo mês ou mês de gestão grátis por indicação convertida</li>
+            <li>Pedir depoimento em vídeo (30–60 segundos) ou por escrito</li>
+            <li>Usar o depoimento com autorização explícita do cliente</li>
+          </ul>
+        </div>
+        <div class="detail-note">⚠ Indicações de clientes satisfeitos têm taxa de conversão 3–5x maior que prospecção fria.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────
+const PHASES = [
+  { id: 'p1', steps: ['s1','s2','s3','s4','s5','s6','s7'] },
+  { id: 'p2', steps: ['s8','s9','s10','s11','s12'] },
+  { id: 'p3', steps: ['s13','s14','s15','s16','s17'] },
+  { id: 'p4', steps: ['s18','s19','s20','s21','s22','s23'] },
+  { id: 'p5', steps: ['s24','s25','s26','s27','s28'] },
+  { id: 'p6', steps: ['s29','s30','s31','s32','s33','s34','s35','s36'] },
+  { id: 'p7', steps: ['s37','s38','s39','s40','s41','s42'] },
+];
+const TOTAL = 42;
+
+// ── STATE ─────────────────────────────────────
+let done = JSON.parse(localStorage.getItem('trafego_done') || '{}');
+
+// ── INIT ──────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  Object.keys(done).forEach(id => {
+    if (done[id]) markDone(id, false);
+  });
+  updateAll();
+});
+
+// ── TOGGLE STEP ───────────────────────────────
+function toggleStep(id) {
+  const el = document.getElementById(id);
+  const detail = el.querySelector('.step-detail');
+  const toggle = el.querySelector('.step-toggle');
+  const cb = el.querySelector('.step-checkbox');
+
+  // Check if click was on checkbox area
+  const isCheckboxClick = event && event.target.closest('.step-checkbox');
+
+  if (isCheckboxClick) {
+    // Toggle done state
+    if (done[id]) {
+      done[id] = false;
+      el.classList.remove('done');
+    } else {
+      done[id] = true;
+      el.classList.add('done');
+    }
+    localStorage.setItem('trafego_done', JSON.stringify(done));
+    updateAll();
+    return;
+  }
+
+  // Otherwise toggle detail panel
+  const isOpen = detail.classList.contains('open');
+  // Close all others
+  document.querySelectorAll('.step-detail.open').forEach(d => {
+    d.classList.remove('open');
+    d.closest('.step').querySelector('.step-toggle').textContent = '›';
+  });
+
+  if (!isOpen) {
+    detail.classList.add('open');
+    toggle.textContent = '‹';
+  }
+}
+
+function markDone(id, save = true) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('done');
+  done[id] = true;
+  if (save) {
+    localStorage.setItem('trafego_done', JSON.stringify(done));
+    updateAll();
+  }
+}
+
+// ── UPDATE PROGRESS ───────────────────────────
+function updateAll() {
+  const total_done = Object.values(done).filter(Boolean).length;
+  const pct = Math.round((total_done / TOTAL) * 100);
+
+  // Global bar
+  document.getElementById('gp-fill').style.width = pct + '%';
+  document.getElementById('gp-pct').textContent = pct + '%';
+
+  // Summary
+  document.getElementById('done-count').textContent = total_done;
+  document.getElementById('ps-fill').style.width = pct + '%';
+  document.getElementById('pct-label').textContent = pct + '%';
+
+  // Per phase
+  PHASES.forEach((p, i) => {
+    const phDone = p.steps.filter(s => done[s]).length;
+    const phTotal = p.steps.length;
+    const phPct = phTotal ? Math.round((phDone / phTotal) * 100) : 0;
+    const fill = document.getElementById(p.id + '-fill');
+    const count = document.getElementById(p.id + '-count');
+    if (fill) fill.style.width = phPct + '%';
+    if (count) count.textContent = phDone + '/' + phTotal;
+  });
+}
+
+// ── RESET ─────────────────────────────────────
+function resetAll() {
+  if (!confirm('Resetar todo o progresso?')) return;
+  done = {};
+  localStorage.removeItem('trafego_done');
+  document.querySelectorAll('.step').forEach(el => el.classList.remove('done'));
+  updateAll();
+}
+
+// ── PREVENT EVENT PROPAGATION FOR CHECKBOX ────
+document.querySelectorAll('.step-checkbox').forEach(cb => {
+  cb.addEventListener('click', function(e) {
+    e.stopPropagation();
+    const stepEl = this.closest('.step');
+    const id = stepEl.id;
+    if (done[id]) {
+      done[id] = false;
+      stepEl.classList.remove('done');
+    } else {
+      done[id] = true;
+      stepEl.classList.add('done');
+    }
+    localStorage.setItem('trafego_done', JSON.stringify(done));
+    updateAll();
+  });
+});
+</script>
+</body>
+</html>

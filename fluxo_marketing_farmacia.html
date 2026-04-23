@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluxo de Marketing Automatizado — Farmácia</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f9f7;
+  --white: #ffffff;
+  --ink: #1a2e1a;
+  --ink2: #3d5c3d;
+  --muted: #7a9a7a;
+  --rule: #d4e4d4;
+  --green: #2d7a4f;
+  --green2: #4caf78;
+  --green3: #e8f5ee;
+  --orange: #e07d2a;
+  --orange2: #fff3e8;
+  --blue: #2a5fa8;
+  --blue2: #e8f0fc;
+  --red: #c0392b;
+  --red2: #fdecea;
+  --purple: #6b3fa0;
+  --purple2: #f0ebfa;
+  --yellow: #d4a017;
+  --yellow2: #fdf6e3;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+.wrapper { max-width: 1000px; margin: 0 auto; padding: 60px 24px 100px; }
+
+/* HEADER */
+header {
+  text-align: center;
+  margin-bottom: 72px;
+  padding-bottom: 48px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.header-tag {
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+h1 em {
+  font-style: italic;
+  color: var(--green);
+}
+
+.header-sub {
+  font-size: 16px;
+  color: var(--ink2);
+  font-weight: 300;
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* NAV DE CENÁRIOS */
+.scenarios-nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 48px;
+  justify-content: center;
+}
+
+.scenario-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 18px;
+  border-radius: 100px;
+  border: 1.5px solid var(--rule);
+  background: var(--white);
+  color: var(--ink2);
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+}
+
+.scenario-btn:hover { border-color: var(--green); color: var(--green); }
+.scenario-btn.active { background: var(--green); color: white; border-color: var(--green); }
+
+/* SCENARIO PANEL */
+.scenario-panel { display: none; }
+.scenario-panel.active { display: block; }
+
+/* FLUXO */
+.flow { position: relative; }
+
+.flow-step {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 24px;
+  margin-bottom: 8px;
+  animation: fadeUp 0.4s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.flow-step:nth-child(1) { animation-delay: 0.05s; }
+.flow-step:nth-child(2) { animation-delay: 0.1s; }
+.flow-step:nth-child(3) { animation-delay: 0.15s; }
+.flow-step:nth-child(4) { animation-delay: 0.2s; }
+.flow-step:nth-child(5) { animation-delay: 0.25s; }
+.flow-step:nth-child(6) { animation-delay: 0.3s; }
+.flow-step:nth-child(7) { animation-delay: 0.35s; }
+
+.flow-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.step-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  border: 2px solid var(--rule);
+  background: var(--white);
+  z-index: 1;
+}
+
+.step-line {
+  width: 2px;
+  flex: 1;
+  background: var(--rule);
+  margin: 8px 0;
+  min-height: 24px;
+}
+
+.flow-step:last-child .step-line { display: none; }
+
+.step-card {
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.step-card:hover { border-color: currentColor; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+
+.step-card.green { border-left: 4px solid var(--green); }
+.step-card.orange { border-left: 4px solid var(--orange); }
+.step-card.blue { border-left: 4px solid var(--blue); }
+.step-card.red { border-left: 4px solid var(--red); }
+.step-card.purple { border-left: 4px solid var(--purple); }
+.step-card.yellow { border-left: 4px solid var(--yellow); }
+
+.step-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.step-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.step-badge {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 100px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.badge-green { background: var(--green3); color: var(--green); }
+.badge-orange { background: var(--orange2); color: var(--orange); }
+.badge-blue { background: var(--blue2); color: var(--blue); }
+.badge-red { background: var(--red2); color: var(--red); }
+.badge-purple { background: var(--purple2); color: var(--purple); }
+.badge-yellow { background: var(--yellow2); color: var(--yellow); }
+
+.step-summary {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  font-weight: 300;
+}
+
+.step-toggle {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* DETAIL PANEL */
+.step-detail {
+  display: none;
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--rule);
+}
+
+.step-detail.open { display: block; }
+
+.detail-section { margin-bottom: 16px; }
+.detail-section:last-child { margin-bottom: 0; }
+
+.detail-label {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+.detail-text {
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+.detail-list {
+  list-style: none;
+  margin-top: 8px;
+}
+
+.detail-list li {
+  font-size: 13px;
+  color: var(--ink2);
+  padding: 5px 0 5px 16px;
+  position: relative;
+  line-height: 1.5;
+  font-weight: 300;
+  border-bottom: 1px dotted var(--rule);
+}
+
+.detail-list li:last-child { border-bottom: none; }
+
+.detail-list li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--green);
+  font-size: 11px;
+}
+
+.tools-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.tool-chip {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  color: var(--ink2);
+}
+
+/* MENSAGEM EXEMPLO */
+.message-example {
+  background: var(--green3);
+  border: 1px solid var(--green2);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-top: 10px;
+}
+
+.message-label {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 8px;
+}
+
+.message-text {
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.6;
+  font-style: italic;
+}
+
+/* RESULTADO */
+.result-box {
+  background: var(--ink);
+  color: white;
+  border-radius: 12px;
+  padding: 24px 28px;
+  margin-top: 40px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.result-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 42px;
+  font-weight: 900;
+  color: var(--green2);
+  line-height: 1;
+}
+
+.result-label {
+  font-size: 12px;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+.result-divider {
+  width: 1px;
+  height: 48px;
+  background: #333;
+}
+
+.result-text {
+  flex: 1;
+  font-size: 13px;
+  color: #ccc;
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+/* SEPARATOR */
+.sep {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 56px 0;
+}
+.sep::before, .sep::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+.sep span { font-size: 9px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
+
+/* INFRA */
+.infra-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.infra-card {
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+
+.infra-icon { font-size: 24px; margin-bottom: 8px; }
+.infra-title { font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.infra-desc { font-size: 12px; color: var(--muted); line-height: 1.5; font-weight: 300; }
+.infra-tools { margin-top: 8px; display: flex; gap: 4px; flex-wrap: wrap; }
+.infra-tool { font-size: 10px; padding: 2px 8px; border-radius: 4px; background: var(--bg); border: 1px solid var(--rule); color: var(--ink2); }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="header-tag">Guia completo · Farmácia</div>
+    <h1>Marketing &<br><em>Remarketing</em> Automatizado</h1>
+    <p class="header-sub">Como grandes empresas transformam comportamento do cliente em comunicação automática — e como aplicar isso na farmácia.</p>
+  </header>
+
+  <!-- NAV -->
+  <div class="scenarios-nav">
+    <button class="scenario-btn active" onclick="showScenario('recompra')">💊 Recompra de Contínuo</button>
+    <button class="scenario-btn" onclick="showScenario('abandono')">🛒 Abandono de Carrinho</button>
+    <button class="scenario-btn" onclick="showScenario('sazonalidade')">📅 Sazonalidade</button>
+    <button class="scenario-btn" onclick="showScenario('fidelizacao')">⭐ Fidelização</button>
+    <button class="scenario-btn" onclick="showScenario('infra')">⚙️ Infraestrutura</button>
+  </div>
+
+  <!-- ═══════════════════ CENÁRIO 1: RECOMPRA ═══════════════════ -->
+  <div class="scenario-panel active" id="scenario-recompra">
+    <div class="flow">
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">👤</div><div class="step-line"></div></div>
+        <div class="step-card green" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">Cliente compra medicamento contínuo</div>
+            <span class="step-badge badge-green">Gatilho</span>
+          </div>
+          <div class="step-summary">João compra Losartana 50mg (30 comprimidos) na farmácia. Esse é o evento que dispara todo o fluxo.</div>
+          <div class="step-toggle">▸ Ver como funciona na prática</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">O que acontece no sistema</div>
+              <div class="detail-text">No momento da compra, o PDV (sistema de caixa) registra: nome do cliente, CPF, produto comprado, quantidade, data. Esses dados ficam no histórico do sistema de gestão da farmácia.</div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">O que o sistema precisa saber</div>
+              <ul class="detail-list">
+                <li>Qual o ciclo do medicamento? (30, 60 ou 90 dias)</li>
+                <li>O cliente tem cadastro com telefone/e-mail?</li>
+                <li>É a primeira compra ou recompra recorrente?</li>
+                <li>Qual a dosagem? (define frequência de recompra)</li>
+              </ul>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Ferramentas necessárias</div>
+              <div class="tools-row">
+                <span class="tool-chip">Sistema PDV (Inova Farma)</span>
+                <span class="tool-chip">Cadastro de clientes</span>
+                <span class="tool-chip">Tabela de ciclos de medicamentos</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">⚙️</div><div class="step-line"></div></div>
+        <div class="step-card blue" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">Sistema calcula data de recompra</div>
+            <span class="step-badge badge-blue">Automação</span>
+          </div>
+          <div class="step-summary">Com base no medicamento e quantidade comprada, o sistema calcula quando o estoque do cliente vai acabar.</div>
+          <div class="step-toggle">▸ Ver como funciona na prática</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">O cálculo</div>
+              <div class="detail-text">Losartana 50mg, 1 comprimido ao dia, embalagem com 30 comprimidos. Data da compra: 1 de abril. Data prevista de fim: 1 de maio. O sistema agenda um lembrete para 28 de abril — 3 dias antes de acabar.</div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Variações possíveis</div>
+              <ul class="detail-list">
+                <li>Medicamento de uso 2x ao dia → ciclo de 15 dias</li>
+                <li>Cliente comprou 2 caixas → ciclo de 60 dias</li>
+                <li>Medicamento sazonal → alerta diferente</li>
+                <li>Anticoncepcional → lembrete 5 dias antes da nova cartela</li>
+              </ul>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Como implementar</div>
+              <div class="detail-text">Uma planilha Google Sheets com a lista de medicamentos contínuos e seus ciclos. Uma coluna com a data da última compra. Uma fórmula que calcula a data de alerta automaticamente. O Apps Script verifica diariamente e dispara quando chega na data.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">📱</div><div class="step-line"></div></div>
+        <div class="step-card orange" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">WhatsApp automático 3 dias antes</div>
+            <span class="step-badge badge-orange">Disparo D-3</span>
+          </div>
+          <div class="step-summary">No dia calculado, o sistema envia uma mensagem personalizada pelo WhatsApp sem nenhuma ação manual.</div>
+          <div class="step-toggle">▸ Ver a mensagem e como funciona</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">Mensagem enviada automaticamente</div>
+              <div class="message-example">
+                <div class="message-label">📱 WhatsApp — D-3 (28 de abril)</div>
+                <div class="message-text">Olá João! 👋<br><br>Sua <strong>Losartana 50mg</strong> deve estar acabando nos próximos dias. Que tal já garantir mais uma caixa?<br><br>Temos em estoque e você pode:<br>✅ Retirar na farmácia sem fila<br>✅ Solicitar entrega em casa<br><br>Responda essa mensagem com <strong>"QUERO"</strong> que a gente separa pra você! 💊<br><br>_Farmácia São João_</div>
+              </div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Como o disparo funciona tecnicamente</div>
+              <div class="detail-text">O Apps Script verifica a planilha todos os dias às 9h da manhã. Quando encontra uma linha com data de alerta igual a hoje, chama a API do WhatsApp Business e envia a mensagem com os dados daquele cliente preenchidos automaticamente.</div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Ferramentas de disparo WhatsApp</div>
+              <div class="tools-row">
+                <span class="tool-chip">Zenvia</span>
+                <span class="tool-chip">Take Blip</span>
+                <span class="tool-chip">Twilio</span>
+                <span class="tool-chip">Z-API (mais barato)</span>
+                <span class="tool-chip">Evolution API (gratuito)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">🔀</div><div class="step-line"></div></div>
+        <div class="step-card purple" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">Cliente responde ou não responde</div>
+            <span class="step-badge badge-purple">Decisão</span>
+          </div>
+          <div class="step-summary">Com base na resposta do cliente, o fluxo se divide em dois caminhos completamente diferentes.</div>
+          <div class="step-toggle">▸ Ver os dois caminhos</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">Caminho A — Cliente respondeu "QUERO"</div>
+              <ul class="detail-list">
+                <li>Sistema registra a confirmação automaticamente</li>
+                <li>Notifica o balconista que João quer reservar</li>
+                <li>Envia confirmação para João com horário de retirada</li>
+                <li>No dia seguinte envia lembrete de retirada</li>
+                <li>Após retirada, reinicia o ciclo com nova data</li>
+              </ul>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Caminho B — Cliente não respondeu</div>
+              <ul class="detail-list">
+                <li>Aguarda 2 dias sem ação</li>
+                <li>Envia segundo WhatsApp no dia D-1 com tom de urgência</li>
+                <li>Se ainda não responder, envia SMS como fallback</li>
+                <li>Após 7 dias sem compra, marca como "risco de churn"</li>
+                <li>Entra em fluxo de reativação com oferta especial</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">🔁</div><div class="step-line"></div></div>
+        <div class="step-card green" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">Ciclo reinicia automaticamente</div>
+            <span class="step-badge badge-green">Loop</span>
+          </div>
+          <div class="step-summary">Quando o cliente compra novamente, a data de recompra é recalculada e o fluxo inteiro reinicia sozinho.</div>
+          <div class="step-toggle">▸ Ver como o loop funciona</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">O poder do loop</div>
+              <div class="detail-text">Uma vez configurado, esse fluxo roda para sempre sem nenhuma intervenção. Um cliente de medicamento contínuo pode passar anos sendo lembrado automaticamente a cada 28 dias, sem você precisar fazer nada. Multiplique isso por 200 clientes com medicamentos contínuos.</div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Resultado esperado</div>
+              <ul class="detail-list">
+                <li>Taxa de retenção de clientes contínuos: +40%</li>
+                <li>Redução de "abandono silencioso" para concorrente</li>
+                <li>Aumento de ticket médio por cliente/mês</li>
+                <li>Zero trabalho manual da equipe</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="result-box">
+      <div><div class="result-num">28%</div><div class="result-label">mais retenção</div></div>
+      <div class="result-divider"></div>
+      <div><div class="result-num">R$ 0</div><div class="result-label">custo por lembrete</div></div>
+      <div class="result-divider"></div>
+      <div class="result-text">Uma farmácia com 300 clientes de medicamentos contínuos recuperando 28% dos que abandonariam representa dezenas de milhares de reais por ano em receita que seria perdida silenciosamente para a concorrência.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ CENÁRIO 2: ABANDONO ═══════════════════ -->
+  <div class="scenario-panel" id="scenario-abandono">
+    <div class="flow">
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">🌐</div><div class="step-line"></div></div>
+        <div class="step-card blue" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">Cliente entra no site ou app da farmácia</div>
+            <span class="step-badge badge-blue">Entrada</span>
+          </div>
+          <div class="step-summary">Maria acessa o site da farmácia pelo celular e começa a navegar pelos produtos.</div>
+          <div class="step-toggle">▸ Ver o que acontece nesse momento</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">O pixel entra em ação</div>
+              <div class="detail-text">No momento que Maria abre o site, o Pixel do Meta e a tag do Google já estão registrando. Eles capturam: dispositivo usado, cidade, horário de acesso, quais páginas visitou e por quanto tempo ficou em cada uma.</div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Eventos registrados nessa fase</div>
+              <ul class="detail-list">
+                <li>PageView — entrou no site</li>
+                <li>ViewContent — visualizou um produto específico</li>
+                <li>Search — pesquisou algum produto</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">🛒</div><div class="step-line"></div></div>
+        <div class="step-card orange" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">Adiciona produto ao carrinho e abandona</div>
+            <span class="step-badge badge-orange">Gatilho</span>
+          </div>
+          <div class="step-summary">Maria adiciona um Kit Vitamina D + Ômega 3 (R$ 180) ao carrinho mas fecha o site sem finalizar a compra.</div>
+          <div class="step-toggle">▸ O que dispara nesse exato momento</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">Evento AddToCart disparado</div>
+              <div class="detail-text">Quando Maria clica em "Adicionar ao carrinho", o pixel registra o evento AddToCart com o produto específico, valor e horário. Isso cria um público de retargeting imediatamente no Meta Ads e no Google Ads.</div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">O que acontece nos próximos minutos</div>
+              <ul class="detail-list">
+                <li>Meta Ads coloca Maria no público "Carrinho Abandonado"</li>
+                <li>Google Ads faz o mesmo para Display e YouTube</li>
+                <li>Se Maria forneceu e-mail, ferramenta de e-mail é acionada</li>
+                <li>Fluxo de retargeting começa em até 1 hora</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">📣</div><div class="step-line"></div></div>
+        <div class="step-card purple" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">Sequência de retargeting multi-canal</div>
+            <span class="step-badge badge-purple">Automação</span>
+          </div>
+          <div class="step-summary">Três canais trabalham simultaneamente para trazer Maria de volta, cada um com mensagem diferente.</div>
+          <div class="step-toggle">▸ Ver a sequência completa dia a dia</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">Hora 1 — E-mail de lembrete</div>
+              <div class="message-example">
+                <div class="message-label">📧 E-mail — 1h após abandono</div>
+                <div class="message-text"><strong>Assunto: Maria, você esqueceu algo 💊</strong><br><br>Olá Maria! Notamos que você deixou o Kit Vitamina D + Ômega 3 no carrinho. Ele ainda está disponível pra você. Clique aqui para finalizar sua compra com segurança.</div>
+              </div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Horas 2-48 — Anúncios no Instagram e Google</div>
+              <ul class="detail-list">
+                <li>Maria vê o Kit Vitamina D no feed do Instagram com foto</li>
+                <li>Vê banner do produto nos sites que ela acessa</li>
+                <li>Aparece no YouTube antes dos vídeos que ela assiste</li>
+                <li>Copy inicial: só lembrete, sem desconto ainda</li>
+              </ul>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Dia 2 — E-mail com prova social</div>
+              <div class="message-example">
+                <div class="message-label">📧 E-mail — 48h após abandono</div>
+                <div class="message-text"><strong>Assunto: "Mudou minha disposição em 2 semanas" ⭐⭐⭐⭐⭐</strong><br><br>Veja o que nossos clientes dizem sobre o Kit que você escolheu... [avaliações reais de clientes]</div>
+              </div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Dia 3 — Oferta com urgência</div>
+              <div class="message-example">
+                <div class="message-label">📧 E-mail + 📱 WhatsApp — 72h após abandono</div>
+                <div class="message-text">Maria, preparamos um desconto exclusivo pra você: <strong>10% OFF</strong> no seu Kit Vitamina D + Ômega 3. Use o cupom MARIA10. Válido só até amanhã à meia-noite. ⏰</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">✅</div><div class="step-line"></div></div>
+        <div class="step-card green" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">Maria finaliza a compra</div>
+            <span class="step-badge badge-green">Conversão</span>
+          </div>
+          <div class="step-summary">Atraída pelo desconto, Maria volta ao site e finaliza a compra. O sistema registra e inicia o fluxo de pós-compra.</div>
+          <div class="step-toggle">▸ O que acontece após a compra</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">Evento Purchase disparado</div>
+              <div class="detail-text">A compra é registrada. O pixel para os anúncios de retargeting imediatamente — Maria sai do público "Carrinho Abandonado" e entra no público "Compradores". Ela não verá mais o anúncio do produto que acabou de comprar.</div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Fluxo de pós-compra inicia</div>
+              <ul class="detail-list">
+                <li>E-mail de confirmação do pedido automático</li>
+                <li>7 dias depois: "Como está sendo a experiência?"</li>
+                <li>25 dias depois: lembrete de recompra do suplemento</li>
+                <li>Maria entra no fluxo de cliente fidelizado</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="result-box">
+      <div><div class="result-num">23%</div><div class="result-label">taxa de recuperação</div></div>
+      <div class="result-divider"></div>
+      <div><div class="result-num">3x</div><div class="result-label">sequência de contatos</div></div>
+      <div class="result-divider"></div>
+      <div class="result-text">Em média 1 em cada 4 carrinhos abandonados é recuperado com uma sequência bem configurada. Para uma farmácia com e-commerce fazendo R$ 50k/mês, isso representa R$ 10-15k adicionais que seriam perdidos.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ CENÁRIO 3: SAZONALIDADE ═══════════════════ -->
+  <div class="scenario-panel" id="scenario-sazonalidade">
+    <div class="flow">
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">📅</div><div class="step-line"></div></div>
+        <div class="step-card blue" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">Sistema identifica época sazonal</div>
+            <span class="step-badge badge-blue">Calendário</span>
+          </div>
+          <div class="step-summary">O sistema tem um calendário de sazonalidade configurado com as principais épocas do ano relevantes para farmácia.</div>
+          <div class="step-toggle">▸ Ver o calendário completo</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">Calendário sazonal da farmácia</div>
+              <ul class="detail-list">
+                <li>Junho/Julho — Temporada de gripe e resfriado</li>
+                <li>Setembro/Outubro — Volta às aulas (vitaminas infantis)</li>
+                <li>Novembro — Prevenção de verão (protetor solar, hidratante)</li>
+                <li>Janeiro/Fevereiro — Ressaca e recuperação pós-festas</li>
+                <li>Março/Abril — Alergias sazonais (antialérgicos)</li>
+                <li>Dia das Mães, Dia dos Pais — Kits presente</li>
+              </ul>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Como o sistema sabe quem comunicar</div>
+              <div class="detail-text">O histórico de compras do ano anterior é a fonte. Quem comprou antigripal em junho do ano passado recebe comunicação em maio deste ano. Quem nunca comprou protetor solar recebe uma comunicação diferente — de apresentação do produto.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">🎯</div><div class="step-line"></div></div>
+        <div class="step-card orange" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">Segmentação da base de clientes</div>
+            <span class="step-badge badge-orange">Segmentação</span>
+          </div>
+          <div class="step-summary">Não é uma mensagem para todo mundo. O sistema divide os clientes em grupos com mensagens diferentes para cada um.</div>
+          <div class="step-toggle">▸ Ver a segmentação</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">Exemplo — Campanha de gripe (Junho)</div>
+              <ul class="detail-list">
+                <li><strong>Grupo A:</strong> Comprou antigripal no último inverno → "Já chegou a época! Seu antigripal favorito com 15% OFF"</li>
+                <li><strong>Grupo B:</strong> Tem filhos em idade escolar no cadastro → "Proteja a família nessa época de gripe — Kit Imunidade Infantil"</li>
+                <li><strong>Grupo C:</strong> Idosos ou medicamentos para pressão → "Cuidado extra no inverno — agende sua vacina contra gripe"</li>
+                <li><strong>Grupo D:</strong> Nunca comprou nada relacionado → "Sabia que 30% das consultas médicas no inverno são por gripe evitável?"</li>
+              </ul>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Por que segmentar importa</div>
+              <div class="detail-text">Uma mensagem genérica para todo mundo tem taxa de abertura de 15-20%. Uma mensagem segmentada e personalizada tem 40-60%. A diferença é que a pessoa sente que a mensagem foi feita para ela.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">📲</div><div class="step-line"></div></div>
+        <div class="step-card purple" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">Campanha disparada nos canais certos</div>
+            <span class="step-badge badge-purple">Disparo</span>
+          </div>
+          <div class="step-summary">Cada grupo recebe a mensagem pelo canal mais adequado ao seu perfil de comportamento.</div>
+          <div class="step-toggle">▸ Ver a estratégia por canal</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">WhatsApp</div>
+              <div class="detail-text">Para clientes com histórico de compra recente e que já interagiram antes. É o canal mais pessoal e de maior abertura — 95% das mensagens são lidas.</div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">E-mail</div>
+              <div class="detail-text">Para clientes com cadastro completo mas que não interagem no WhatsApp. Permite conteúdo mais rico — imagens, tabelas de produtos, múltiplos CTAs.</div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Anúncios no Meta e Google</div>
+              <div class="detail-text">Para clientes que você tem CPF mas não tem contato digital — sobe a lista de CPFs no Meta como público personalizado. O Meta encontra o perfil da pessoa e serve o anúncio para ela especificamente.</div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">SMS</div>
+              <div class="detail-text">Canal de fallback para clientes que não têm WhatsApp ou e-mail. Taxa de abertura de 98% mas limite de caracteres — mensagem curta e direta.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">📊</div><div class="step-line"></div></div>
+        <div class="step-card green" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">Resultado medido e ciclo melhora</div>
+            <span class="step-badge badge-green">Aprendizado</span>
+          </div>
+          <div class="step-summary">Após cada campanha sazonal, o sistema registra quem comprou, qual mensagem gerou mais resultado e ajusta o próximo ciclo.</div>
+          <div class="step-toggle">▸ Como o sistema aprende</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">Métricas que você acompanha</div>
+              <ul class="detail-list">
+                <li>Taxa de abertura de e-mail por segmento</li>
+                <li>Taxa de resposta no WhatsApp</li>
+                <li>Quantos de cada grupo efetivamente compraram</li>
+                <li>Qual produto foi mais vendido em cada campanha</li>
+                <li>ROI da campanha: quanto gastou vs. quanto vendeu</li>
+              </ul>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Como isso melhora no próximo ano</div>
+              <div class="detail-text">No próximo junho você sabe que o Grupo B (pais com filhos) converteu 3x mais que o Grupo D. Você investe mais nesse grupo, muda a mensagem do Grupo D e testa uma nova abordagem. A cada ciclo a campanha fica mais eficiente.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="result-box">
+      <div><div class="result-num">3x</div><div class="result-label">mais conversão</div></div>
+      <div class="result-divider"></div>
+      <div><div class="result-num">-60%</div><div class="result-label">custo vs. panfleto</div></div>
+      <div class="result-divider"></div>
+      <div class="result-text">Uma campanha de panfleto impresso custa R$ 800-2.000 e chega em todo mundo sem distinção. A campanha digital segmentada custa menos, chega só em quem tem chance real de comprar, e você mede exatamente o resultado.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ CENÁRIO 4: FIDELIZAÇÃO ═══════════════════ -->
+  <div class="scenario-panel" id="scenario-fidelizacao">
+    <div class="flow">
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">🏆</div><div class="step-line"></div></div>
+        <div class="step-card green" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">Cliente classificado por valor e frequência</div>
+            <span class="step-badge badge-green">Segmentação RFM</span>
+          </div>
+          <div class="step-summary">O sistema classifica automaticamente cada cliente por Recência (última compra), Frequência (quantas vezes comprou) e Valor (quanto gastou).</div>
+          <div class="step-toggle">▸ Entender a classificação RFM</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">O que é RFM</div>
+              <div class="detail-text">É o modelo de segmentação mais usado no varejo. Três perguntas simples classificam cada cliente e definem qual tratamento ele deve receber.</div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Os 4 perfis principais</div>
+              <ul class="detail-list">
+                <li><strong>⭐ Cliente VIP:</strong> Comprou recentemente, compra com frequência, gasta muito → tratamento premium, acesso antecipado a promoções</li>
+                <li><strong>🔄 Cliente Leal:</strong> Frequente mas ticket médio baixo → programa de pontos, incentivo para aumentar ticket</li>
+                <li><strong>😴 Cliente em Risco:</strong> Comprava bem mas sumiu há mais de 60 dias → campanha de reativação urgente</li>
+                <li><strong>❄️ Cliente Inativo:</strong> Não compra há mais de 120 dias → oferta agressiva de recuperação ou descarte da base</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">💎</div><div class="step-line"></div></div>
+        <div class="step-card yellow" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">Programa de pontos automático</div>
+            <span class="step-badge badge-yellow">Retenção</span>
+          </div>
+          <div class="step-summary">A cada compra, o cliente acumula pontos automaticamente sem precisar pedir. O saldo é atualizado em tempo real e comunicado por WhatsApp.</div>
+          <div class="step-toggle">▸ Como estruturar o programa</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">Estrutura simples que funciona</div>
+              <ul class="detail-list">
+                <li>R$ 1 gasto = 1 ponto acumulado</li>
+                <li>100 pontos = R$ 5 de desconto na próxima compra</li>
+                <li>Pontos dobrados em medicamentos de alto giro</li>
+                <li>Pontos expiram em 6 meses — cria urgência de uso</li>
+              </ul>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Comunicação automática de pontos</div>
+              <div class="message-example">
+                <div class="message-label">📱 WhatsApp — após cada compra</div>
+                <div class="message-text">João, sua compra de R$ 85,00 rendeu <strong>85 pontos</strong>! 🎉<br><br>Você já tem <strong>340 pontos</strong> acumulados = R$ 17,00 de desconto na próxima compra.<br><br>Faltam apenas 160 pontos para subir para o nível <strong>Gold</strong> com 2x mais pontos! ⭐</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left"><div class="step-icon">😴</div><div class="step-line"></div></div>
+        <div class="step-card red" onclick="toggleDetail(this)">
+          <div class="step-header">
+            <div class="step-title">Fluxo de reativação de inativos</div>
+            <span class="step-badge badge-red">Recuperação</span>
+          </div>
+          <div class="step-summary">Clientes que somem são detectados automaticamente e entram em fluxo específico de reativação com oferta progressiva.</div>
+          <div class="step-toggle">▸ Ver a sequência de reativação</div>
+          <div class="step-detail">
+            <div class="detail-section">
+              <div class="detail-label">Dia 60 sem compra — primeiro sinal</div>
+              <div class="message-example">
+                <div class="message-label">📱 WhatsApp — dia 60</div>
+                <div class="message-text">Oi Maria! Faz um tempinho que não te vemos por aqui. 😊 Seus <strong>200 pontos</strong> estão te esperando! Venha usá-los antes de expirarem.</div>
+              </div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Dia 90 sem compra — oferta</div>
+              <div class="message-example">
+                <div class="message-label">📧 E-mail — dia 90</div>
+                <div class="message-text">Maria, preparamos algo especial pra você voltar: <strong>15% OFF em qualquer compra acima de R$ 50</strong>. Sem restrições. Válido por 7 dias. Sentimos sua falta! 💙</div>
+              </div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Dia 120 sem compra — última tentativa</div>
+              <ul class="detail-list">
+                <li>Oferta máxima: 20% OFF + frete grátis</li>
+                <li>Se não converter, cliente marcado como inativo</li>
+                <li>Removido das campanhas pagas para não desperdiçar verba</li>
+                <li>Mantido apenas para comunicações sazonais de baixo custo</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="result-box">
+      <div><div class="result-num">5x</div><div class="result-label">mais barato reter</div></div>
+      <div class="result-divider"></div>
+      <div><div class="result-num">+35%</div><div class="result-label">ticket médio VIP</div></div>
+      <div class="result-divider"></div>
+      <div class="result-text">Reter um cliente existente custa 5x menos do que conquistar um novo. Clientes do nível VIP gastam em média 35% mais por visita do que clientes comuns. O programa de fidelização é o investimento com maior retorno em farmácia.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ CENÁRIO 5: INFRAESTRUTURA ═══════════════════ -->
+  <div class="scenario-panel" id="scenario-infra">
+
+    <div style="background: var(--white); border: 1px solid var(--rule); border-radius: 12px; padding: 24px 28px; margin-bottom: 32px;">
+      <div style="font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; margin-bottom: 8px;">Como tudo se conecta</div>
+      <div style="font-size: 14px; color: var(--muted); line-height: 1.7; font-weight: 300;">Cada ferramenta tem uma função específica. Juntas, elas formam uma máquina que trabalha sozinha 24 horas por dia, 7 dias por semana.</div>
+    </div>
+
+    <div class="infra-grid">
+      <div class="infra-card">
+        <div class="infra-icon">🏪</div>
+        <div class="infra-title">Sistema de Gestão (PDV)</div>
+        <div class="infra-desc">É o coração. Registra todas as compras, clientes e estoque. É daqui que vêm todos os dados que alimentam as automações.</div>
+        <div class="infra-tools">
+          <span class="infra-tool">Inova Farma</span>
+          <span class="infra-tool">Totvs</span>
+          <span class="infra-tool">Linx</span>
+        </div>
+      </div>
+
+      <div class="infra-card">
+        <div class="infra-icon">📊</div>
+        <div class="infra-title">Banco de Dados de Clientes</div>
+        <div class="infra-desc">Onde ficam todos os dados organizados — histórico de compras, contatos, classificação RFM, pontos, datas de alerta.</div>
+        <div class="infra-tools">
+          <span class="infra-tool">Google Sheets</span>
+          <span class="infra-tool">Airtable</span>
+          <span class="infra-tool">MySQL</span>
+        </div>
+      </div>
+
+      <div class="infra-card">
+        <div class="infra-icon">⚙️</div>
+        <div class="infra-title">Motor de Automação</div>
+        <div class="infra-desc">Verifica os dados todo dia, identifica quem precisa receber mensagem e aciona os disparos automaticamente.</div>
+        <div class="infra-tools">
+          <span class="infra-tool">Apps Script</span>
+          <span class="infra-tool">Make</span>
+          <span class="infra-tool">n8n</span>
+        </div>
+      </div>
+
+      <div class="infra-card">
+        <div class="infra-icon">📱</div>
+        <div class="infra-title">Disparo de WhatsApp</div>
+        <div class="infra-desc">Envia as mensagens pelo WhatsApp de forma automática e em escala, respeitando os limites da plataforma.</div>
+        <div class="infra-tools">
+          <span class="infra-tool">Z-API</span>
+          <span class="infra-tool">Evolution API</span>
+          <span class="infra-tool">Zenvia</span>
+        </div>
+      </div>
+
+      <div class="infra-card">
+        <div class="infra-icon">📧</div>
+        <div class="infra-title">E-mail Marketing</div>
+        <div class="infra-desc">Envia e-mails automatizados com design profissional, rastreia abertura e cliques, segmenta por comportamento.</div>
+        <div class="infra-tools">
+          <span class="infra-tool">Brevo (grátis)</span>
+          <span class="infra-tool">Mailchimp</span>
+          <span class="infra-tool">RD Station</span>
+        </div>
+      </div>
+
+      <div class="infra-card">
+        <div class="infra-icon">📣</div>
+        <div class="infra-title">Anúncios Pagos</div>
+        <div class="infra-desc">Serve anúncios personalizados para clientes específicos no Instagram, Facebook, Google e YouTube baseado no comportamento.</div>
+        <div class="infra-tools">
+          <span class="infra-tool">Meta Ads</span>
+          <span class="infra-tool">Google Ads</span>
+        </div>
+      </div>
+
+      <div class="infra-card">
+        <div class="infra-icon">📡</div>
+        <div class="infra-title">Pixel de Rastreamento</div>
+        <div class="infra-desc">Instalado no site da farmácia, registra cada ação do visitante e alimenta as plataformas de anúncio com dados de comportamento.</div>
+        <div class="infra-tools">
+          <span class="infra-tool">Meta Pixel</span>
+          <span class="infra-tool">Google Tag</span>
+          <span class="infra-tool">GA4</span>
+        </div>
+      </div>
+
+      <div class="infra-card">
+        <div class="infra-icon">📈</div>
+        <div class="infra-title">Dashboard de Resultado</div>
+        <div class="infra-desc">Mostra em tempo real quantas mensagens foram enviadas, quantas geraram compra, qual o ROI de cada campanha.</div>
+        <div class="infra-tools">
+          <span class="infra-tool">Looker Studio</span>
+          <span class="infra-tool">Google Sheets</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sep"><span>para começar do zero</span></div>
+
+    <div style="background: var(--ink); color: white; border-radius: 12px; padding: 28px 32px;">
+      <div style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; margin-bottom: 20px; color: var(--green2);">Stack mínima para começar (custo quase zero)</div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;">
+        <div style="border: 1px solid #333; border-radius: 8px; padding: 16px;">
+          <div style="font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Etapa 1</div>
+          <div style="font-size: 14px; font-weight: 500; margin-bottom: 4px;">Google Sheets</div>
+          <div style="font-size: 12px; color: #888; line-height: 1.5;">Banco de clientes + histórico de compras</div>
+          <div style="font-size: 11px; color: var(--green2); margin-top: 8px;">✓ Gratuito</div>
+        </div>
+        <div style="border: 1px solid #333; border-radius: 8px; padding: 16px;">
+          <div style="font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Etapa 2</div>
+          <div style="font-size: 14px; font-weight: 500; margin-bottom: 4px;">Apps Script</div>
+          <div style="font-size: 12px; color: #888; line-height: 1.5;">Motor de automação que verifica e dispara</div>
+          <div style="font-size: 11px; color: var(--green2); margin-top: 8px;">✓ Gratuito</div>
+        </div>
+        <div style="border: 1px solid #333; border-radius: 8px; padding: 16px;">
+          <div style="font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Etapa 3</div>
+          <div style="font-size: 14px; font-weight: 500; margin-bottom: 4px;">Z-API ou Evolution</div>
+          <div style="font-size: 12px; color: #888; line-height: 1.5;">Disparo automático de WhatsApp</div>
+          <div style="font-size: 11px; color: #f59e0b; margin-top: 8px;">~ R$ 50-150/mês</div>
+        </div>
+        <div style="border: 1px solid #333; border-radius: 8px; padding: 16px;">
+          <div style="font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Etapa 4</div>
+          <div style="font-size: 14px; font-weight: 500; margin-bottom: 4px;">Brevo</div>
+          <div style="font-size: 12px; color: #888; line-height: 1.5;">E-mail marketing até 300 e-mails/dia</div>
+          <div style="font-size: 11px; color: var(--green2); margin-top: 8px;">✓ Gratuito até 300/dia</div>
+        </div>
+      </div>
+      <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #333; font-size: 13px; color: #888; line-height: 1.7;">
+        Com essa stack você já consegue implementar os 4 cenários desse guia. O custo total é menos de R$ 200/mês — e o retorno em retenção e recompra de uma farmácia de médio porte paga isso em poucas vendas a mais por mês.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showScenario(id) {
+  document.querySelectorAll('.scenario-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('scenario-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function toggleDetail(card) {
+  const detail = card.querySelector('.step-detail');
+  const toggle = card.querySelector('.step-toggle');
+  if (!detail) return;
+  const isOpen = detail.classList.contains('open');
+  // fecha todos
+  document.querySelectorAll('.step-detail.open').forEach(d => {
+    d.classList.remove('open');
+    const t = d.closest('.step-card').querySelector('.step-toggle');
+    if (t) t.textContent = t.textContent.replace('▾', '▸');
+  });
+  if (!isOpen) {
+    detail.classList.add('open');
+    if (toggle) toggle.textContent = toggle.textContent.replace('▸', '▾');
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia do Estrategista — Marketing Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d0d;
+  --surface: #141414;
+  --card: #1c1c1c;
+  --border: #2a2a2a;
+  --border2: #383838;
+  --text: #e8e4dc;
+  --text2: #a09890;
+  --accent: #e8c547;
+  --accent2: #c47d2a;
+  --green: #4caf78;
+  --red: #e05c5c;
+  --blue: #5c9ee0;
+  --purple: #9b5ce0;
+  --mono: 'JetBrains Mono', monospace;
+  --display: 'Bebas Neue', sans-serif;
+  --body: 'Crimson Pro', Georgia, serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 16px;
+}
+
+/* NOISE TEXTURE */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+.wrapper {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 80px 24px 120px;
+  position: relative;
+  z-index: 1;
+}
+
+/* HEADER */
+.cover {
+  margin-bottom: 80px;
+  border-bottom: 1px solid var(--border2);
+  padding-bottom: 60px;
+}
+
+.cover-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 20px;
+}
+
+.cover h1 {
+  font-family: var(--display);
+  font-size: clamp(56px, 10vw, 110px);
+  line-height: 0.9;
+  letter-spacing: 2px;
+  color: var(--text);
+  margin-bottom: 24px;
+}
+
+.cover h1 span { color: var(--accent); }
+
+.cover-desc {
+  font-size: 18px;
+  font-weight: 300;
+  color: var(--text2);
+  max-width: 560px;
+  line-height: 1.7;
+  font-style: italic;
+}
+
+/* NAV */
+.chapter-nav {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 64px;
+  background: var(--surface);
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.chapter-btn {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.2s;
+  flex: 1;
+  min-width: 100px;
+  text-align: center;
+}
+
+.chapter-btn:hover { color: var(--text); background: var(--card); }
+.chapter-btn.active { background: var(--accent); color: #000; font-weight: 600; }
+
+/* CHAPTER */
+.chapter { display: none; }
+.chapter.active { display: block; animation: fadeIn 0.3s ease; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* CHAPTER HEADER */
+.ch-header {
+  margin-bottom: 48px;
+}
+
+.ch-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.ch-title {
+  font-family: var(--display);
+  font-size: clamp(36px, 6vw, 64px);
+  line-height: 0.95;
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+}
+
+.ch-desc {
+  font-size: 17px;
+  color: var(--text2);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.7;
+  max-width: 600px;
+  border-left: 3px solid var(--accent);
+  padding-left: 20px;
+}
+
+/* SECTION */
+.section {
+  margin-bottom: 48px;
+}
+
+.section-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent2);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border2);
+}
+
+/* CARDS */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px 28px;
+  margin-bottom: 12px;
+  transition: border-color 0.2s;
+}
+
+.card:hover { border-color: var(--border2); }
+
+.card-title {
+  font-family: var(--display);
+  font-size: 22px;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.card-text {
+  font-size: 15px;
+  color: var(--text2);
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+/* HIGHLIGHT BOX */
+.highlight {
+  border-left: 3px solid var(--accent);
+  background: rgba(232, 197, 71, 0.05);
+  padding: 16px 20px;
+  border-radius: 0 6px 6px 0;
+  margin: 16px 0;
+}
+
+.highlight-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.highlight-text {
+  font-size: 15px;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* ALERT */
+.alert {
+  border-left: 3px solid var(--red);
+  background: rgba(224, 92, 92, 0.07);
+  padding: 16px 20px;
+  border-radius: 0 6px 6px 0;
+  margin: 16px 0;
+}
+
+.alert-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 6px;
+}
+
+/* GRID */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+@media (max-width: 640px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* METRIC CARD */
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+}
+
+.metric-num {
+  font-family: var(--display);
+  font-size: 40px;
+  letter-spacing: 1px;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.metric-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 8px;
+}
+
+.metric-desc {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+  font-weight: 300;
+}
+
+/* STEP LIST */
+.step-list { list-style: none; }
+
+.step-item {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: start;
+}
+
+.step-item:last-child { border-bottom: none; }
+
+.step-n {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 500;
+  padding-top: 2px;
+}
+
+.step-body {}
+
+.step-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.step-text {
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+/* TAG */
+.tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-right: 4px;
+  margin-top: 4px;
+}
+
+.tag-green { background: rgba(76, 175, 120, 0.15); color: var(--green); border: 1px solid rgba(76,175,120,0.3); }
+.tag-red { background: rgba(224, 92, 92, 0.15); color: var(--red); border: 1px solid rgba(224,92,92,0.3); }
+.tag-yellow { background: rgba(232, 197, 71, 0.15); color: var(--accent); border: 1px solid rgba(232,197,71,0.3); }
+.tag-blue { background: rgba(92, 158, 224, 0.15); color: var(--blue); border: 1px solid rgba(92,158,224,0.3); }
+.tag-purple { background: rgba(155, 92, 224, 0.15); color: var(--purple); border: 1px solid rgba(155,92,224,0.3); }
+
+/* TABLE */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 16px;
+}
+
+.data-table th {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text2);
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border2);
+}
+
+.data-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* FORMULA */
+.formula {
+  font-family: var(--mono);
+  font-size: 15px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 16px 20px;
+  color: var(--accent);
+  margin: 12px 0;
+  letter-spacing: 0.5px;
+}
+
+/* SCENARIO */
+.scenario {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin-bottom: 12px;
+}
+
+.scenario-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.scenario-title {
+  font-family: var(--display);
+  font-size: 18px;
+  letter-spacing: 0.5px;
+}
+
+.scenario-toggle {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.scenario-body {
+  display: none;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 4px;
+}
+
+.scenario-body.open { display: block; }
+
+/* DECISION TABLE */
+.decision-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.decision-cell {
+  background: var(--card);
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.decision-cell.header {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text2);
+  background: var(--surface);
+}
+
+/* SEPARATOR */
+.sep {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 48px 0;
+}
+.sep::before, .sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.sep span { font-family: var(--mono); font-size: 9px; letter-spacing: 3px; color: var(--text2); text-transform: uppercase; white-space: nowrap; }
+
+/* PROGRESS BAR */
+.progress-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- COVER -->
+  <div class="cover">
+    <div class="cover-eyebrow">Manual do Estrategista · v1.0</div>
+    <h1>DO ZERO À<br><span>ESTRATÉGIA</span></h1>
+    <p class="cover-desc">Tudo que você precisa saber para montar, executar e escalar campanhas como um estrategista — não como um operador.</p>
+  </div>
+
+  <!-- NAV -->
+  <div class="chapter-nav">
+    <button class="chapter-btn active" onclick="showChapter('diagnostico')">01 Diagnóstico</button>
+    <button class="chapter-btn" onclick="showChapter('orcamento')">02 Orçamento</button>
+    <button class="chapter-btn" onclick="showChapter('objetivos')">03 Objetivos</button>
+    <button class="chapter-btn" onclick="showChapter('criativos')">04 Criativos</button>
+    <button class="chapter-btn" onclick="showChapter('roi')">05 ROI & Métricas</button>
+    <button class="chapter-btn" onclick="showChapter('escalar')">06 Escalar</button>
+    <button class="chapter-btn" onclick="showChapter('parar')">07 Quando Parar</button>
+  </div>
+
+  <!-- ═══════════════ CAP 1: DIAGNÓSTICO ═══════════════ -->
+  <div class="chapter active" id="ch-diagnostico">
+    <div class="ch-header">
+      <div class="ch-num">Capítulo 01</div>
+      <div class="ch-title">DIAGNÓSTICO<br>INICIAL</div>
+      <div class="ch-desc">Antes de abrir o Ads Manager, você precisa entender o negócio fundo. Estrategista que não diagnostica é operador com título diferente.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">As 5 perguntas que definem tudo</div>
+      <ul class="step-list">
+        <li class="step-item">
+          <div class="step-n">01</div>
+          <div class="step-body">
+            <div class="step-title">Qual o produto/serviço e como ele vende?</div>
+            <div class="step-text">Produto físico, digital, serviço recorrente ou venda única? Como a venda acontece — online, WhatsApp, loja física, telefone? Isso define tudo: o objetivo da campanha, a landing page, o CTA, a métrica de sucesso. Um serviço que fecha por WhatsApp tem estratégia completamente diferente de um e-commerce.</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-n">02</div>
+          <div class="step-body">
+            <div class="step-title">Qual o ticket médio e a margem de lucro?</div>
+            <div class="step-text">Sem saber isso você não consegue definir quanto pode gastar por cliente. Um produto de R$ 50 com margem de 30% permite investir no máximo R$ 15 para adquirir um cliente. Um serviço de R$ 3.000 com margem de 60% permite investir até R$ 600. Essa conta determina o orçamento.</div>
+            <div class="formula">CPA máximo = Ticket médio × Margem de lucro × 0,3</div>
+            <div class="highlight">
+              <div class="highlight-label">Exemplo</div>
+              <div class="highlight-text">Produto de R$ 200, margem de 50% = R$ 100 de lucro. CPA máximo recomendado: R$ 30 (30% do lucro). Acima disso você está trabalhando para pagar os anúncios.</div>
+            </div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-n">03</div>
+          <div class="step-body">
+            <div class="step-title">Quem é o cliente ideal — de verdade?</div>
+            <div class="step-text">Não aceite "todo mundo" como resposta. Pergunte: quem são seus 3 melhores clientes hoje? O que eles têm em comum? Qual a dor principal que o produto resolve? Qual a objeção mais comum antes de comprar? Essas respostas definem seus públicos e seus criativos.</div>
+            <div class="alert">
+              <div class="alert-label">Erro comum</div>
+              <div class="highlight-text" style="color: var(--text2);">Público "mulheres de 18-65 anos interessadas em moda" é inútil. Público "mulheres de 28-42 anos, mães, interessadas em moda plus size, que seguem creators de body positive" é acionável.</div>
+            </div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-n">04</div>
+          <div class="step-body">
+            <div class="step-title">Qual o histórico de campanhas?</div>
+            <div class="step-text">Se já anunciou antes: qual plataforma, qual resultado, qual o CPA histórico, o que funcionou e o que não funcionou? Se nunca anunciou: qual a fonte atual de clientes? Isso te diz se você está partindo do zero ou otimizando algo existente — dois trabalhos completamente diferentes.</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-n">05</div>
+          <div class="step-body">
+            <div class="step-title">Qual a meta real — e em quanto tempo?</div>
+            <div class="step-text">"Quero vender mais" não é meta. "Quero gerar 50 leads por mês a no máximo R$ 25 cada, nos próximos 90 dias" é uma meta. Sem isso você não consegue definir o orçamento certo, o objetivo de campanha certo, e você nunca saberá se está tendo sucesso ou fracassando.</div>
+            <div class="highlight">
+              <div class="highlight-label">Framework de meta</div>
+              <div class="highlight-text">Quero [resultado mensurável] a no máximo [custo por resultado] em [prazo]. Exemplo: "Quero 30 vendas/mês a CPA máximo de R$ 40 em 60 dias."</div>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Auditoria técnica antes de começar</div>
+      <div class="card">
+        <div class="card-title">Checklist de saúde do ambiente</div>
+        <div class="card-text">Antes de subir qualquer campanha, verifique cada item abaixo. Ignorar isso é construir em cima de fundação podre — os dados vão mentir e suas decisões serão erradas.</div>
+        <table class="data-table">
+          <tr><th>Item</th><th>O que verificar</th><th>Status</th></tr>
+          <tr><td>Pixel / Tag</td><td>Instalado e disparando eventos corretos (Purchase, Lead, AddToCart)</td><td><span class="tag tag-green">Crítico</span></td></tr>
+          <tr><td>CAPI</td><td>API de conversões ativa para compensar bloqueios de iOS</td><td><span class="tag tag-green">Crítico</span></td></tr>
+          <tr><td>Landing page</td><td>PageSpeed acima de 60 no mobile, CTA visível, message match</td><td><span class="tag tag-green">Crítico</span></td></tr>
+          <tr><td>Conta de anúncios</td><td>Sem restrições, limite de gasto suficiente, forma de pagamento ativa</td><td><span class="tag tag-green">Crítico</span></td></tr>
+          <tr><td>GA4</td><td>Instalado e vinculado ao Google Ads</td><td><span class="tag tag-yellow">Importante</span></td></tr>
+          <tr><td>UTMs</td><td>Padrão definido para todos os links</td><td><span class="tag tag-yellow">Importante</span></td></tr>
+          <tr><td>Concorrentes</td><td>Ver o que estão anunciando na Biblioteca de Anúncios do Meta</td><td><span class="tag tag-blue">Recomendado</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CAP 2: ORÇAMENTO ═══════════════ -->
+  <div class="chapter" id="ch-orcamento">
+    <div class="ch-header">
+      <div class="ch-num">Capítulo 02</div>
+      <div class="ch-title">COMO CALCULAR<br>O ORÇAMENTO</div>
+      <div class="ch-desc">Orçamento não é um número que o cliente chuta. É uma conta matemática baseada em meta, margem e CPM do nicho.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">A conta que define tudo</div>
+      <div class="card">
+        <div class="card-title">Calculando de trás para frente</div>
+        <div class="card-text">Comece pela meta e calcule o orçamento necessário — não o contrário. A maioria dos clientes faz ao contrário: define R$ 500/mês e espera resultado. Você precisa inverter essa lógica.</div>
+
+        <div class="formula">Orçamento = Meta de resultados × CPA alvo</div>
+
+        <ul class="step-list">
+          <li class="step-item">
+            <div class="step-n">Ex 1</div>
+            <div class="step-body">
+              <div class="step-title">E-commerce — meta de 40 vendas/mês</div>
+              <div class="step-text">Ticket médio R$ 180, margem 45% = R$ 81 de lucro por venda. CPA máximo recomendado: R$ 25 (30% do lucro). Orçamento necessário: 40 vendas × R$ 25 = <strong style="color: var(--accent)">R$ 1.000/mês</strong>. Abaixo disso você não atinge 40 vendas matematicamente.</div>
+            </div>
+          </li>
+          <li class="step-item">
+            <div class="step-n">Ex 2</div>
+            <div class="step-body">
+              <div class="step-title">Serviço — meta de 20 leads/mês</div>
+              <div class="step-text">Serviço de R$ 800, taxa de conversão de lead para cliente de 20%, margem 60%. Cada lead fechado vale R$ 480 de lucro. CPL máximo aceitável: R$ 40. Orçamento necessário: 20 leads × R$ 40 = <strong style="color: var(--accent)">R$ 800/mês</strong>.</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">CPM por nicho — referências reais</div>
+      <div class="card">
+        <div class="card-title">O tamanho do público afeta o CPM</div>
+        <div class="card-text">Público maior = mais concorrência no leilão = CPM mais alto. Público menor e específico = menos concorrência = CPM menor mas alcance limitado. O CPM é o custo por mil impressões e varia muito por nicho.</div>
+        <table class="data-table">
+          <tr><th>Nicho</th><th>CPM médio Meta</th><th>CTR esperado</th><th>CPC estimado</th></tr>
+          <tr><td>E-commerce moda</td><td>R$ 15-25</td><td>1,5-3%</td><td>R$ 0,80-1,50</td></tr>
+          <tr><td>Saúde / Estética</td><td>R$ 20-35</td><td>1-2%</td><td>R$ 1,20-2,50</td></tr>
+          <tr><td>Imóveis</td><td>R$ 25-45</td><td>0,8-1,5%</td><td>R$ 2-5</td></tr>
+          <tr><td>Infoprodutos</td><td>R$ 18-30</td><td>2-4%</td><td>R$ 0,60-1,20</td></tr>
+          <tr><td>Restaurante / Local</td><td>R$ 8-15</td><td>1-2,5%</td><td>R$ 0,40-1,00</td></tr>
+          <tr><td>B2B / Serviços</td><td>R$ 30-60</td><td>0,5-1%</td><td>R$ 4-10</td></tr>
+          <tr><td>Farmácia / Saúde</td><td>R$ 15-28</td><td>1-2%</td><td>R$ 1-2</td></tr>
+        </table>
+        <div class="highlight" style="margin-top: 16px;">
+          <div class="highlight-label">Como usar essa tabela</div>
+          <div class="highlight-text">Se você quer 500 cliques para sua landing page de saúde e o CPC médio é R$ 1,50, precisa de pelo menos R$ 750 só para os cliques. Se sua taxa de conversão da página é 10%, você terá 50 leads. Esse é o raciocínio de orçamento baseado em dados.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Orçamento mínimo por situação</div>
+      <div class="grid-3">
+        <div class="metric-card">
+          <div class="metric-num" style="color: var(--accent);">R$30</div>
+          <div class="metric-label">Mínimo por dia</div>
+          <div class="metric-desc">Abaixo disso o algoritmo não aprende. A fase de aprendizado exige dados suficientes.</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num" style="color: var(--blue);">R$50</div>
+          <div class="metric-label">Por conjunto de anúncios</div>
+          <div class="metric-desc">Para o Meta otimizar corretamente cada conjunto precisa de pelo menos R$ 50/dia.</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num" style="color: var(--green);">50</div>
+          <div class="metric-label">Conversões p/ aprender</div>
+          <div class="metric-desc">O algoritmo precisa de 50 conversões por conjunto para sair da fase de aprendizado.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Distribuição do orçamento entre funil</div>
+      <div class="card">
+        <div class="card-title">Como dividir o budget</div>
+        <div class="card-text">A proporção varia conforme maturidade da conta e do mercado. Mas existe uma regra geral para começar.</div>
+        <div style="margin-top: 20px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;">
+            <span>Fundo do funil (conversão/vendas)</span>
+            <span style="color: var(--accent); font-family: var(--mono);">60%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width: 60%; background: var(--accent);"></div></div>
+
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; margin-top: 12px;">
+            <span>Meio do funil (retargeting / leads)</span>
+            <span style="color: var(--blue); font-family: var(--mono);">25%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width: 25%; background: var(--blue);"></div></div>
+
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; margin-top: 12px;">
+            <span>Topo do funil (awareness / alcance)</span>
+            <span style="color: var(--text2); font-family: var(--mono);">15%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width: 15%; background: var(--text2);"></div></div>
+        </div>
+        <div class="highlight" style="margin-top: 16px;">
+          <div class="highlight-label">Exceção importante</div>
+          <div class="highlight-text">Marca nova sem nenhum reconhecimento: inverta a proporção nos primeiros 30-60 dias. Construir audiência primeiro para depois converter é mais eficiente do que tentar converter frio direto.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CAP 3: OBJETIVOS ═══════════════ -->
+  <div class="chapter" id="ch-objetivos">
+    <div class="ch-header">
+      <div class="ch-num">Capítulo 03</div>
+      <div class="ch-title">DEFININDO<br>OBJETIVOS</div>
+      <div class="ch-desc">Escolher o objetivo errado é o erro mais caro que existe em tráfego pago. O algoritmo otimiza para o que você pede — se você pede errado, ele entrega errado.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Os 3 grandes objetivos e quando usar cada um</div>
+
+      <div class="scenario">
+        <div class="scenario-header" onclick="toggleScenario(this)">
+          <div class="scenario-title">🏔 RECONHECIMENTO (Awareness)</div>
+          <div class="scenario-toggle">▸ expandir</div>
+        </div>
+        <div class="scenario-body">
+          <div class="card-text" style="margin-bottom: 16px;"><strong>O que faz:</strong> Maximiza o número de pessoas que veem seu anúncio. O algoritmo busca impressões baratas, não cliques nem conversões. O Meta vai mostrar seu anúncio para quem tem mais chance de prestar atenção, não de comprar.</div>
+          <div class="grid-2">
+            <div>
+              <div class="highlight">
+                <div class="highlight-label">Use quando</div>
+                <div class="highlight-text">Marca nova que ninguém conhece. Lançamento de produto. Expansão para novo mercado. Evento ou promoção com data específica. Você quer que o maior número de pessoas saiba que você existe.</div>
+              </div>
+            </div>
+            <div>
+              <div class="alert">
+                <div class="alert-label">Não use quando</div>
+                <div class="highlight-text" style="color: var(--text2);">Você quer vendas imediatas. Orçamento limitado (menos de R$ 50/dia). O negócio já tem reconhecimento suficiente. Você precisar de resultado mensurável em curto prazo.</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top: 12px;">
+            <div style="font-family: var(--mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--text2); margin-bottom: 8px;">Métricas que importam nesse objetivo</div>
+            <span class="tag tag-blue">CPM (custo por mil)</span>
+            <span class="tag tag-blue">Alcance único</span>
+            <span class="tag tag-blue">Frequência</span>
+            <span class="tag tag-blue">Visualizações de vídeo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scenario">
+        <div class="scenario-header" onclick="toggleScenario(this)">
+          <div class="scenario-title">🎯 CONSIDERAÇÃO (Engajamento / Tráfego / Leads)</div>
+          <div class="scenario-toggle">▸ expandir</div>
+        </div>
+        <div class="scenario-body">
+          <div class="card-text" style="margin-bottom: 16px;"><strong>O que faz:</strong> Move pessoas do conhecimento para o interesse. O algoritmo busca quem tem mais chance de clicar, engajar ou se cadastrar. É a etapa do meio do funil — você está educando e qualificando.</div>
+          <table class="data-table">
+            <tr><th>Sub-objetivo</th><th>O algoritmo busca</th><th>Quando usar</th></tr>
+            <tr><td>Tráfego</td><td>Quem mais clica em links</td><td>Levar pessoas para o site, blog ou loja — quando a conversão acontece fora da plataforma</td></tr>
+            <tr><td>Engajamento</td><td>Quem mais curte, comenta, compartilha</td><td>Aumentar prova social, crescer página, testar criativo</td></tr>
+            <tr><td>Geração de leads</td><td>Quem preenche formulário</td><td>Capturar contatos sem precisar de site — formulário nativo do Meta</td></tr>
+            <tr><td>Visualizações de vídeo</td><td>Quem assiste mais tempo</td><td>Criar audiência quente para retargeting posterior</td></tr>
+            <tr><td>Mensagens</td><td>Quem inicia conversa no WhatsApp</td><td>Negócios que fecham pelo WhatsApp — clínicas, consultórios, serviços</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="scenario">
+        <div class="scenario-header" onclick="toggleScenario(this)">
+          <div class="scenario-title">💰 CONVERSÃO (Vendas / Cadastros)</div>
+          <div class="scenario-toggle">▸ expandir</div>
+        </div>
+        <div class="scenario-body">
+          <div class="card-text" style="margin-bottom: 16px;"><strong>O que faz:</strong> Maximiza ações específicas com valor — compras, cadastros, orçamentos. O algoritmo usa o pixel para encontrar pessoas com comportamento similar a quem já converteu. É o objetivo mais poderoso e o mais exigente em dados.</div>
+          <div class="highlight">
+            <div class="highlight-label">Requisito para funcionar bem</div>
+            <div class="highlight-text">O pixel precisa ter histórico de pelo menos 50 conversões do mesmo tipo nos últimos 7-14 dias. Sem isso, o algoritmo não tem base para otimizar e os resultados são ruins. Em contas novas, comece com objetivo de tráfego ou leads por 2-4 semanas antes de mudar para conversão.</div>
+          </div>
+          <div class="grid-2" style="margin-top: 12px;">
+            <div>
+              <div style="font-family: var(--mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--text2); margin-bottom: 8px;">Métricas principais</div>
+              <span class="tag tag-green">CPA</span>
+              <span class="tag tag-green">ROAS</span>
+              <span class="tag tag-green">Taxa de conversão</span>
+              <span class="tag tag-green">Custo por lead</span>
+            </div>
+            <div>
+              <div style="font-family: var(--mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--text2); margin-bottom: 8px;">Eventos mais usados</div>
+              <span class="tag tag-yellow">Purchase</span>
+              <span class="tag tag-yellow">Lead</span>
+              <span class="tag tag-yellow">CompleteRegistration</span>
+              <span class="tag tag-yellow">InitiateCheckout</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Matriz de decisão — qual objetivo usar</div>
+      <div class="card">
+        <div class="card-title">Escolha baseada no contexto do negócio</div>
+        <div style="margin-top: 16px;">
+          <div class="decision-row">
+            <div class="decision-cell header">Situação</div>
+            <div class="decision-cell header">Objetivo recomendado</div>
+            <div class="decision-cell header">Motivo</div>
+          </div>
+          <div class="decision-row">
+            <div class="decision-cell">Marca nova, sem pixel com dados</div>
+            <div class="decision-cell"><span class="tag tag-blue">Tráfego ou Engajamento</span></div>
+            <div class="decision-cell" style="color: var(--text2); font-size: 12px;">Construir audiência e dados antes de otimizar para conversão</div>
+          </div>
+          <div class="decision-row">
+            <div class="decision-cell">E-commerce com pixel maduro (+50 conversões/semana)</div>
+            <div class="decision-cell"><span class="tag tag-green">Vendas (Purchase)</span></div>
+            <div class="decision-cell" style="color: var(--text2); font-size: 12px;">Algoritmo tem dados suficientes para encontrar compradores</div>
+          </div>
+          <div class="decision-row">
+            <div class="decision-cell">Serviço que fecha por WhatsApp</div>
+            <div class="decision-cell"><span class="tag tag-yellow">Mensagens</span></div>
+            <div class="decision-cell" style="color: var(--text2); font-size: 12px;">Objetivo alinhado com como a venda acontece na prática</div>
+          </div>
+          <div class="decision-row">
+            <div class="decision-cell">Captação de leads para funil de vendas</div>
+            <div class="decision-cell"><span class="tag tag-blue">Geração de leads</span></div>
+            <div class="decision-cell" style="color: var(--text2); font-size: 12px;">Formulário nativo converte melhor que redirecionar para site</div>
+          </div>
+          <div class="decision-row">
+            <div class="decision-cell">Lançamento com data definida</div>
+            <div class="decision-cell"><span class="tag tag-purple">Reconhecimento + Conversão</span></div>
+            <div class="decision-cell" style="color: var(--text2); font-size: 12px;">Awareness 30 dias antes, conversão na semana do lançamento</div>
+          </div>
+          <div class="decision-row">
+            <div class="decision-cell">Produto de alto ticket (+R$ 1.000)</div>
+            <div class="decision-cell"><span class="tag tag-yellow">Leads + funil manual</span></div>
+            <div class="decision-cell" style="color: var(--text2); font-size: 12px;">Venda precisa de contato humano — anúncio capta, time fecha</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CAP 4: CRIATIVOS ═══════════════ -->
+  <div class="chapter" id="ch-criativos">
+    <div class="ch-header">
+      <div class="ch-num">Capítulo 04</div>
+      <div class="ch-title">A CIÊNCIA<br>DOS CRIATIVOS</div>
+      <div class="ch-desc">O criativo é responsável por 70% do resultado de uma campanha. Segmentação e orçamento perfeitos com criativo ruim = resultado ruim.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Os 5 ângulos que sempre funcionam</div>
+      <ul class="step-list">
+        <li class="step-item">
+          <div class="step-n">DOR</div>
+          <div class="step-body">
+            <div class="step-title">Ativar o problema antes de oferecer a solução</div>
+            <div class="step-text">Começa descrevendo a dor do cliente com precisão cirúrgica. Quando a pessoa se reconhece na descrição, ela para de rolar o feed. "Você passa horas tentando dormir mas sua mente não para?" É mais poderoso do que "Conheça nosso suplemento para dormir melhor."</div>
+            <div class="highlight">
+              <div class="highlight-label">Fórmula</div>
+              <div class="highlight-text">[Descreve a dor com detalhes] → [Mostra que entende a frustração] → [Apresenta a solução] → [CTA]</div>
+            </div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-n">PROVA</div>
+          <div class="step-body">
+            <div class="step-title">Deixar o cliente falar por você</div>
+            <div class="step-text">Depoimento real em vídeo ou print autêntico. Funciona porque remove o ceticismo — não é a empresa dizendo que é boa, é outra pessoa como o cliente. Quanto mais específico o resultado no depoimento, mais poderoso. "Perdi 8kg em 6 semanas" converte muito mais que "Me senti muito bem."</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-n">OFERTA</div>
+          <div class="step-body">
+            <div class="step-title">A proposta irrecusável com urgência real</div>
+            <div class="step-text">Desconto + prazo + razão para acreditar. Urgência falsa ("promoção por tempo limitado" que nunca acaba) está queimando o mercado. Urgência real funciona — estoque limitado com número exato, data específica que termina, vagas com limite.</div>
+            <div class="alert">
+              <div class="alert-label">Cuidado</div>
+              <div class="highlight-text" style="color: var(--text2);">Anúncio de oferta pura só funciona para público quente — quem já conhece a marca. Para público frio, oferta sem contexto parece spam.</div>
+            </div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-n">AUTORIDADE</div>
+          <div class="step-body">
+            <div class="step-title">Construir credibilidade antes de pedir a venda</div>
+            <div class="step-text">Funciona especialmente bem para serviços, saúde e educação. "10 anos de mercado", "5.000 clientes atendidos", "Aprovado pela ANVISA", "Indicado por 98% dos pacientes". Números específicos convencem mais que adjetivos.</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-n">CURIOSIDADE</div>
+          <div class="step-body">
+            <div class="step-title">O loop aberto que força o clique</div>
+            <div class="step-text">Começa com uma afirmação surpreendente ou uma pergunta que não tem resposta óbvia. "O erro que 90% dos gestores cometem e nunca percebem." A pessoa clica para fechar o loop de curiosidade. Funciona bem para conteúdo e infoprodutos.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Formatos e quando usar cada um</div>
+      <table class="data-table">
+        <tr><th>Formato</th><th>Melhor para</th><th>CPM médio</th><th>Dificuldade de produção</th></tr>
+        <tr><td>Vídeo 9:16 (Reels/Stories)</td><td>Awareness, engajamento, demonstração de produto</td><td>Menor</td><td><span class="tag tag-yellow">Médio</span></td></tr>
+        <tr><td>Imagem estática 1:1</td><td>Oferta direta, retargeting, teste de copy</td><td>Médio</td><td><span class="tag tag-green">Fácil</span></td></tr>
+        <tr><td>Carrossel</td><td>E-commerce (múltiplos produtos), explicar processo</td><td>Médio</td><td><span class="tag tag-yellow">Médio</span></td></tr>
+        <tr><td>UGC (vídeo de usuário real)</td><td>Conversão, prova social, qualquer nicho</td><td>Menor</td><td><span class="tag tag-red">Alto</span></td></tr>
+        <tr><td>Vídeo animado / motion</td><td>Infoprodutos, SaaS, explicar conceito complexo</td><td>Médio</td><td><span class="tag tag-red">Alto</span></td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Estrutura do anúncio perfeito</div>
+      <div class="card">
+        <div class="card-title">Os primeiros 3 segundos decidem tudo</div>
+        <div class="card-text">Em vídeo, você tem 3 segundos para parar o scroll. Em imagem, você tem 1 segundo. Se não prender a atenção nesse tempo, o resto não importa.</div>
+        <ul class="step-list" style="margin-top: 16px;">
+          <li class="step-item">
+            <div class="step-n">0-3s</div>
+            <div class="step-body">
+              <div class="step-title">Hook — pare o scroll</div>
+              <div class="step-text">Afirmação ousada, pergunta direta, visual surpreendente ou situação que o público reconhece imediatamente. Sem logo, sem introdução, sem "olá". Direto ao ponto.</div>
+            </div>
+          </li>
+          <li class="step-item">
+            <div class="step-n">3-15s</div>
+            <div class="step-body">
+              <div class="step-title">Problema ou contexto</div>
+              <div class="step-text">Aprofunda a dor ou a situação apresentada no hook. A pessoa ainda não sabe que você vai oferecer algo — você está construindo conexão e identificação.</div>
+            </div>
+          </li>
+          <li class="step-item">
+            <div class="step-n">15-25s</div>
+            <div class="step-body">
+              <div class="step-title">Solução e prova</div>
+              <div class="step-text">Apresenta o produto/serviço como solução natural para o problema descrito. Inclui prova: resultado, depoimento, número, antes e depois.</div>
+            </div>
+          </li>
+          <li class="step-item">
+            <div class="step-n">Final</div>
+            <div class="step-body">
+              <div class="step-title">CTA claro e único</div>
+              <div class="step-text">Uma única ação pedida. Nunca dois CTAs no mesmo anúncio. "Clique aqui para comprar" ou "Mande uma mensagem" — nunca os dois.</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CAP 5: ROI & MÉTRICAS ═══════════════ -->
+  <div class="chapter" id="ch-roi">
+    <div class="ch-header">
+      <div class="ch-num">Capítulo 05</div>
+      <div class="ch-title">ROI &<br>MÉTRICAS</div>
+      <div class="ch-desc">Saber ler números é o que transforma gestor em estrategista. Cada métrica conta uma parte da história — você precisa ler o conjunto.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">As métricas em cascata — onde está o problema</div>
+      <div class="card">
+        <div class="card-title">Diagnóstico por camada</div>
+        <div class="card-text">Quando o resultado está ruim, o problema está em uma das três camadas. Identificar qual é o primeiro passo para corrigir.</div>
+        <ul class="step-list" style="margin-top: 16px;">
+          <li class="step-item">
+            <div class="step-n" style="color: var(--red);">CPM</div>
+            <div class="step-body">
+              <div class="step-title">Camada 1 — Leilão e Público</div>
+              <div class="step-text">CPM alto significa que você está pagando caro para aparecer. Causas: público muito concorrido, época de alta (black friday, natal), conta com histórico ruim, público muito pequeno. Solução: expandir público, testar novos interesses, mudar placement.</div>
+              <div class="formula">CPM bom: R$ 8-25 (varia por nicho)</div>
+            </div>
+          </li>
+          <li class="step-item">
+            <div class="step-n" style="color: var(--accent);">CTR</div>
+            <div class="step-body">
+              <div class="step-title">Camada 2 — Criativo e Mensagem</div>
+              <div class="step-text">CTR baixo significa que as pessoas veem mas não clicam. O problema é no anúncio — imagem, vídeo, copy ou CTA não está conectando com o público. Solução: trocar criativo, testar novo ângulo, revisar copy.</div>
+              <div class="formula">CTR bom: acima de 1% (imagem) / acima de 2% (vídeo)</div>
+            </div>
+          </li>
+          <li class="step-item">
+            <div class="step-n" style="color: var(--blue);">CVR</div>
+            <div class="step-body">
+              <div class="step-title">Camada 3 — Landing Page e Oferta</div>
+              <div class="step-text">Taxa de conversão baixa significa que as pessoas chegam na página mas não agem. O problema não está no anúncio — está na página de destino ou na oferta. Solução: melhorar velocidade, clareza do CTA, message match, preço, garantia.</div>
+              <div class="formula">CVR bom: 2-5% (e-commerce) / 10-30% (leads)</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Como calcular ROI e ROAS</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">ROAS</div>
+          <div class="card-text">Retorno sobre investimento em anúncios. Quanto você gerou em receita para cada R$ 1 investido.</div>
+          <div class="formula">ROAS = Receita gerada ÷ Investimento em ads</div>
+          <div class="highlight" style="margin-top: 12px;">
+            <div class="highlight-label">Exemplo</div>
+            <div class="highlight-text">Investiu R$ 1.000, gerou R$ 4.500 em vendas. ROAS = 4,5. Para cada R$ 1 investido, voltaram R$ 4,50.</div>
+          </div>
+          <div style="margin-top: 12px; font-size: 13px; color: var(--text2);">ROAS mínimo viável varia por margem. Margem 30% → ROAS mínimo 3,3. Margem 50% → ROAS mínimo 2,0.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">ROI Real</div>
+          <div class="card-text">Diferente do ROAS, o ROI considera o lucro real — não a receita bruta.</div>
+          <div class="formula">ROI = (Lucro − Investimento) ÷ Investimento × 100</div>
+          <div class="highlight" style="margin-top: 12px;">
+            <div class="highlight-label">Exemplo</div>
+            <div class="highlight-text">Investiu R$ 1.000, vendeu R$ 4.500, margem 40% = lucro R$ 1.800. ROI = (1.800 - 1.000) ÷ 1.000 × 100 = 80%.</div>
+          </div>
+          <div style="margin-top: 12px; font-size: 13px; color: var(--text2);">ROI positivo = campanha lucrativa. ROI negativo = você está financiando os anúncios com o seu bolso.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Benchmarks por tipo de campanha</div>
+      <table class="data-table">
+        <tr><th>Métrica</th><th>Ruim</th><th>Aceitável</th><th>Bom</th><th>Excelente</th></tr>
+        <tr>
+          <td>CTR (imagem)</td>
+          <td><span class="tag tag-red">&lt;0,5%</span></td>
+          <td><span class="tag tag-yellow">0,5-1%</span></td>
+          <td><span class="tag tag-green">1-2%</span></td>
+          <td><span class="tag tag-green">&gt;2%</span></td>
+        </tr>
+        <tr>
+          <td>CTR (vídeo)</td>
+          <td><span class="tag tag-red">&lt;1%</span></td>
+          <td><span class="tag tag-yellow">1-2%</span></td>
+          <td><span class="tag tag-green">2-4%</span></td>
+          <td><span class="tag tag-green">&gt;4%</span></td>
+        </tr>
+        <tr>
+          <td>Frequência</td>
+          <td><span class="tag tag-red">&gt;5</span></td>
+          <td><span class="tag tag-yellow">3-5</span></td>
+          <td><span class="tag tag-green">1,5-3</span></td>
+          <td><span class="tag tag-green">1-1,5</span></td>
+        </tr>
+        <tr>
+          <td>ROAS (e-commerce)</td>
+          <td><span class="tag tag-red">&lt;1,5</span></td>
+          <td><span class="tag tag-yellow">1,5-2,5</span></td>
+          <td><span class="tag tag-green">2,5-5</span></td>
+          <td><span class="tag tag-green">&gt;5</span></td>
+        </tr>
+        <tr>
+          <td>CVR landing page</td>
+          <td><span class="tag tag-red">&lt;1%</span></td>
+          <td><span class="tag tag-yellow">1-3%</span></td>
+          <td><span class="tag tag-green">3-7%</span></td>
+          <td><span class="tag tag-green">&gt;7%</span></td>
+        </tr>
+        <tr>
+          <td>CPL (leads gerais)</td>
+          <td><span class="tag tag-red">&gt;R$80</span></td>
+          <td><span class="tag tag-yellow">R$40-80</span></td>
+          <td><span class="tag tag-green">R$15-40</span></td>
+          <td><span class="tag tag-green">&lt;R$15</span></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CAP 6: ESCALAR ═══════════════ -->
+  <div class="chapter" id="ch-escalar">
+    <div class="ch-header">
+      <div class="ch-num">Capítulo 06</div>
+      <div class="ch-title">QUANDO E COMO<br>ESCALAR</div>
+      <div class="ch-desc">Escalar errado queima verba e destrói campanhas que estavam funcionando. Existe um protocolo — e ele não é intuitivo.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Os 3 sinais para escalar</div>
+      <div class="grid-3">
+        <div class="metric-card">
+          <div class="metric-num" style="color: var(--green);">✓</div>
+          <div class="metric-label">CPA abaixo da meta</div>
+          <div class="metric-desc">Por pelo menos 3-5 dias consecutivos. Um dia bom não é sinal — é estatística. Você precisa de consistência.</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num" style="color: var(--green);">✓</div>
+          <div class="metric-label">Fora da aprendizagem</div>
+          <div class="metric-desc">O conjunto saiu da fase "Aprendizagem" e está "Ativo". Escalar durante a aprendizagem reinicia tudo.</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num" style="color: var(--green);">✓</div>
+          <div class="metric-label">50+ conversões/semana</div>
+          <div class="metric-desc">O algoritmo tem dados suficientes para continuar otimizando com mais orçamento sem perder eficiência.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Como escalar sem quebrar</div>
+      <ul class="step-list">
+        <li class="step-item">
+          <div class="step-n">Regra</div>
+          <div class="step-body">
+            <div class="step-title">Máximo 20-30% de aumento por vez</div>
+            <div class="step-text">Nunca dobre o orçamento de uma vez. O algoritmo interpreta como uma nova campanha e reinicia a aprendizagem. Aumente 20-30% e aguarde 48-72h para o resultado estabilizar antes do próximo aumento.</div>
+            <div class="alert">
+              <div class="alert-label">O erro mais caro em escala</div>
+              <div class="highlight-text" style="color: var(--text2);">Campanha com CPA de R$ 25 (meta R$ 30). Cliente quer resultado rápido. Você dobra o orçamento. Algoritmo reinicia a aprendizagem. CPA vai para R$ 55. Campanha quebrada. Isso acontece toda semana em agências que não conhecem o protocolo.</div>
+            </div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-n">Tipo 1</div>
+          <div class="step-body">
+            <div class="step-title">Escala vertical — mais orçamento no que funciona</div>
+            <div class="step-text">Aumentar o orçamento do conjunto que já está performando. Mais simples mas tem limite — em algum ponto o público satura e o CPA começa a subir.</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-n">Tipo 2</div>
+          <div class="step-body">
+            <div class="step-title">Escala horizontal — duplicar para novos públicos</div>
+            <div class="step-text">Manter o conjunto original intocado e criar novos conjuntos com públicos diferentes — novo interesse, nova faixa etária, nova localização. Cada um começa do zero mas o original continua rodando.</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-n">Tipo 3</div>
+          <div class="step-body">
+            <div class="step-title">Escala criativa — testar novos ângulos</div>
+            <div class="step-text">Quando o público está saturando (frequência alta, CTR caindo), a solução não é mais orçamento — é criativo novo. Novos ângulos para o mesmo público reativam a performance.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CAP 7: QUANDO PARAR ═══════════════ -->
+  <div class="chapter" id="ch-parar">
+    <div class="ch-header">
+      <div class="ch-num">Capítulo 07</div>
+      <div class="ch-title">QUANDO PARAR<br>E O QUE FAZER</div>
+      <div class="ch-desc">Saber quando parar é tão importante quanto saber quando escalar. Manter campanha ruim rodando é jogar dinheiro fora sistematicamente.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Os sinais de que algo não está funcionando</div>
+      <table class="data-table">
+        <tr><th>Sinal</th><th>O que significa</th><th>Ação</th></tr>
+        <tr>
+          <td>CPA acima de 2x a meta após 7+ dias</td>
+          <td>Público errado, criativo errado ou oferta fraca</td>
+          <td><span class="tag tag-red">Pausar e investigar</span></td>
+        </tr>
+        <tr>
+          <td>CTR caindo semana após semana</td>
+          <td>Público saturando — as mesmas pessoas vendo muitas vezes</td>
+          <td><span class="tag tag-yellow">Novo criativo ou novo público</span></td>
+        </tr>
+        <tr>
+          <td>Frequência acima de 4 em público frio</td>
+          <td>Esgotamento do público — chegou no limite de quem quer ver</td>
+          <td><span class="tag tag-yellow">Expandir público ou pausar</span></td>
+        </tr>
+        <tr>
+          <td>CPM subindo +30% sem motivo sazonal</td>
+          <td>Mais concorrentes no leilão ou conta com histórico ruim</td>
+          <td><span class="tag tag-yellow">Testar novos placements</span></td>
+        </tr>
+        <tr>
+          <td>Preso em "Aprendizagem limitada" há +2 semanas</td>
+          <td>Orçamento insuficiente ou evento de conversão raro demais</td>
+          <td><span class="tag tag-red">Aumentar orçamento ou mudar evento</span></td>
+        </tr>
+        <tr>
+          <td>Custo por resultado caindo mas sem conversões reais</td>
+          <td>Evento de conversão configurado errado — contando ações irrelevantes</td>
+          <td><span class="tag tag-red">Revisar configuração do pixel</span></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <div class="section-title">O protocolo de decisão</div>
+      <div class="card">
+        <div class="card-title">Antes de pausar qualquer coisa, pergunte</div>
+        <ul class="step-list">
+          <li class="step-item">
+            <div class="step-n">1º</div>
+            <div class="step-body">
+              <div class="step-title">Quanto tempo rodou e quantas conversões teve?</div>
+              <div class="step-text">Menos de 7 dias ou menos de 20 conversões não é dado suficiente para decisão. O algoritmo ainda está aprendendo. Parar antes disso é como julgar um funcionário na primeira semana.</div>
+            </div>
+          </li>
+          <li class="step-item">
+            <div class="step-n">2º</div>
+            <div class="step-body">
+              <div class="step-title">O problema está no anúncio ou na página?</div>
+              <div class="step-text">CTR alto + CVR baixo = problema na landing page, não no anúncio. CTR baixo = problema no criativo ou público. Saber onde está o gargalo define o que você muda.</div>
+            </div>
+          </li>
+          <li class="step-item">
+            <div class="step-n">3º</div>
+            <div class="step-body">
+              <div class="step-title">Tem algo externo afetando?</div>
+              <div class="step-text">Black Friday, feriados, eventos nacionais, mudanças de política da plataforma, concorrente fazendo promoção agressiva. Antes de pausar por resultado ruim, verifique se há contexto externo que explica a variação.</div>
+            </div>
+          </li>
+          <li class="step-item">
+            <div class="step-n">4º</div>
+            <div class="step-body">
+              <div class="step-title">O que você vai testar diferente antes de desistir?</div>
+              <div class="step-text">Pausar sem hipótese do que vai fazer diferente é só adiar o problema. Defina: novo criativo com ângulo X, novo público com interesse Y, nova landing page com oferta Z. Teste uma variável por vez.</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">A diferença entre otimizar e desistir</div>
+      <div class="highlight">
+        <div class="highlight-label">A mentalidade certa</div>
+        <div class="highlight-text" style="font-size: 16px; line-height: 1.7;">Campanhas raramente falham por falta de orçamento ou segmentação ruim. Elas falham porque o estrategista não soube identificar onde estava o gargalo e tomou a decisão errada — pausou o que estava aprendendo, escalou o que estava saturando, ou mudou tudo ao mesmo tempo sem saber o que funcionou. O seu trabalho não é apertar botões — é diagnosticar, testar hipóteses e interpretar dados. Isso é o que separa estrategista de operador.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showChapter(id) {
+  document.querySelectorAll('.chapter').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.chapter-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('ch-' + id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleScenario(header) {
+  const body = header.nextElementSibling;
+  const toggle = header.querySelector('.scenario-toggle');
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.scenario-body.open').forEach(b => {
+    b.classList.remove('open');
+    b.previousElementSibling.querySelector('.scenario-toggle').textContent = '▸ expandir';
+  });
+  if (!isOpen) {
+    body.classList.add('open');
+    toggle.textContent = '▾ recolher';
+  }
+}
+</script>
+</body>
+</html>
